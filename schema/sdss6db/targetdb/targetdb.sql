@@ -7,7 +7,6 @@ Updated Feb 2020 - J. Sánchez-Gallego
 Updated Feb 2021 - J. Donor
 Updated Oct 2021 - J. Sánchez-Gallego (updated positioner table).
 Updated Nov 2026 - J. Sánchez-Gallego (updated schema for the sdss6db database).
-Updated Nov 2026 - T. Dwelly (added TRIGGER related tables).
 
 Changes with respect to sdss5db.targetdb:
 
@@ -36,12 +35,6 @@ obsmode:
 
 targeting_generation_to_version:
     - generation_pk and version_pk are now NOT NULL.
-
-trigger_target:
-    - new table for sdss6
-
-trigger_carton_to_target:
-    - new table for sdss6
 
 */
 
@@ -262,6 +255,7 @@ CREATE TABLE targetdb.overplan (
     pk SERIAL PRIMARY KEY NOT NULL,
     input_file TEXT,
     plan TEXT);
+
 
 -- Table data
 
@@ -1622,112 +1616,3 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA targetdb GRANT ALL PRIVILEGES ON FUNCTIONS TO
 ALTER DEFAULT PRIVILEGES IN SCHEMA targetdb GRANT SELECT ON TABLES TO sdss_user;
 ALTER DEFAULT PRIVILEGES IN SCHEMA targetdb GRANT SELECT ON SEQUENCES TO sdss_user;
 ALTER DEFAULT PRIVILEGES IN SCHEMA targetdb GRANT EXECUTE ON FUNCTIONS TO sdss_user;
-
-
-
-
-
-/*
-TRIGGER tables
-TODO switch schema from sandbox to targetdb for production version
-*/
-
-CREATE TABLE sandbox.trigger_target (
-    -- pk BIGINT PRIMARY KEY NOT NULL,
-    catalogid BIGINT PRIMARY KEY NOT NULL,
-    healpix_29 BIGINT,
-    ra DOUBLE PRECISION,
-    dec DOUBLE PRECISION,
-    pmra REAL,
-    pmdec REAL,
-    epoch REAL,
-    parallax REAL,
-    added_on TIMESTAMP);
-
-CREATE TABLE sandbox.trigger_carton_to_target (
-    pk BIGSERIAL PRIMARY KEY NOT NULL,
-    catalogid BIGINT,
-    lambda_eff REAL,
-    instrument_pk INTEGER,
-    delta_ra DOUBLE PRECISION,
-    delta_dec DOUBLE PRECISION,
-    can_offset BOOLEAN NOT NULL DEFAULT false,
-    inertial BOOLEAN,
-    priority INTEGER,
-    value REAL,
-    carton_pk INTEGER,
-    cadence_pk INTEGER,
-    added_on TIMESTAMP,
-    observe_from REAL,
-    observe_until REAL);
-
-
-CREATE TABLE sandbox.trigger_magnitude (
-    pk BIGSERIAL PRIMARY KEY NOT NULL,
-    trigger_carton_to_target_pk BIGINT,
-    g REAL,
-    r REAL,
-    i REAL,
-    z REAL,
-    j REAL,
-    h REAL,
-    k REAL,
-    gaia_g REAL,
-    gaia_bp REAL,
-    gaia_rp REAL,
-    optical_prov TEXT);
-
-ALTER TABLE ONLY sandbox.trigger_carton_to_target
-    ADD CONSTRAINT trigger_carton_to_target_instrument_fk
-    FOREIGN KEY (instrument_pk) REFERENCES targetdb.instrument(pk);
-
-ALTER TABLE ONLY sandbox.trigger_carton_to_target
-    ADD CONSTRAINT carton_fk
-    FOREIGN KEY (carton_pk) REFERENCES targetdb.carton(pk)
-    ON UPDATE CASCADE ON DELETE CASCADE
-    DEFERRABLE INITIALLY DEFERRED;
-
-ALTER TABLE ONLY sandbox.trigger_carton_to_target
-    ADD CONSTRAINT catalogid_fk
-    FOREIGN KEY (catalogid) REFERENCES sandbox.trigger_target(catalogid)
-    DEFERRABLE INITIALLY DEFERRED;
-
-ALTER TABLE ONLY sandbox.trigger_carton_to_target
-    ADD CONSTRAINT cadence_fk
-    FOREIGN KEY (cadence_pk) REFERENCES targetdb.cadence(pk);
-
-ALTER TABLE ONLY sandbox.trigger_magnitude
-    ADD CONSTRAINT trigger_carton_to_target_fk
-    FOREIGN KEY (trigger_carton_to_target_pk) REFERENCES sandbox.trigger_carton_to_target(pk)
-    ON UPDATE CASCADE ON DELETE CASCADE
-    DEFERRABLE INITIALLY DEFERRED;
-
-
-
-CREATE INDEX CONCURRENTLY trigger_target_healpix_29_idx
-    ON sandbox.trigger_target
-    USING BTREE(healpix_29);
-
-CREATE INDEX CONCURRENTLY trigger_target_q3c_ang2ipix_idx
-    ON sandbox.trigger_target
-    USING BTREE(q3c_ang2ipix(ra, dec));
-
-CREATE INDEX CONCURRENTLY trigger_magnitude_trigger_carton_to_target_pk_idx
-    ON sandbox.trigger_magnitude
-    USING BTREE(trigger_carton_to_target_pk);
-
-CREATE INDEX CONCURRENTLY trigger_carton_pk_idx
-    ON sandbox.trigger_carton_to_target
-    USING BTREE(carton_pk);
-CREATE INDEX CONCURRENTLY trigger_catalogid_idx
-    ON sandbox.trigger_carton_to_target
-    USING BTREE(catalogid);
-CREATE INDEX CONCURRENTLY trigger_cadence_pk_idx
-    ON sandbox.trigger_carton_to_target
-    USING BTREE(cadence_pk);
-CREATE INDEX CONCURRENTLY trigger_c2t_instrument_pk_idx
-    ON sandbox.trigger_carton_to_target
-    USING BTREE(instrument_pk);
-CREATE INDEX CONCURRENTLY trigger_carton_to_target_priority_idx
-    ON sandbox.trigger_carton_to_target
-    USING BTREE(priority);
