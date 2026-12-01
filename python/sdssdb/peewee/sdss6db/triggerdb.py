@@ -15,7 +15,7 @@
 from peewee import (
     AutoField,
     BigAutoField,
-    # BigIntegerField,
+    BigIntegerField,
     BooleanField,
     DateField,
     # DeferredThroughModel,
@@ -32,6 +32,7 @@ from peewee import (
 
 from .. import BaseModel
 from . import database
+from .targetdb import Instrument, Cadence, Carton
 
 
 class TriggerdbBase(BaseModel):
@@ -138,10 +139,107 @@ class TriggerVetoLocation(TriggerdbBase):
     radius_deg = FloatField(null=True)
     merit = FloatField(null=True)
     n_exposures = IntegerField(null=True)
-    mjd_start = FloatField(null=True)
-    mjd_end = FloatField(null=True)
-    date_added = DateField(null=True)
+    # mjd_start = FloatField(null=True)
+    # mjd_end = FloatField(null=True)
     active = BooleanField(null=False)
+    valid_from = DateField(null=True)
+    valid_until = DateField(null=True)
+    added_on = DateField(null=True)
 
     class Meta:
         table_name = "veto_location"
+
+
+class TriggerTarget(TriggerdbBase):
+    trigger_id = BigAutoField()
+    catalogid = BigIntegerField(null=True, index=True)
+    ra = DoubleField(null=True)
+    dec = DoubleField(null=True)
+    pmra = FloatField(null=True)
+    pmdec = FloatField(null=True)
+    epoch = FloatField(null=True)
+    parallax = FloatField(null=True)
+    added_on = DateField(null=True)
+
+    class Meta:
+        table_name = "trigger_target"
+
+
+class TriggerCartonToTarget(TriggerdbBase):
+    pk = BigAutoField()
+    triggertarget = ForeignKeyField(
+        TriggerTarget,
+        column_name="trigger_id",
+        field="trigger_id",
+        null=True,
+        index=True,
+        backref="trigger_carton_to_targets",
+    )
+    lambda_eff = FloatField(null=True)
+    instrument = ForeignKeyField(
+        Instrument,
+        column_name="instrument_pk",
+        field="pk",
+        null=True,
+        index=True,
+        backref="trigger_carton_to_targets",
+    )
+    delta_ra = DoubleField(null=True)
+    delta_dec = DoubleField(null=True)
+    can_offset = BooleanField(null=False, default=False)
+    inertial = BooleanField(null=True)
+    priority = IntegerField(null=True, index=True)
+    value = FloatField(null=True)
+    carton = ForeignKeyField(
+        Carton,
+        column_name="carton_pk",
+        field="pk",
+        null=True,
+        index=True,
+        backref="trigger_carton_to_targets",
+        on_delete="CASCADE",
+        on_update="CASCADE",
+    )
+    cadence = ForeignKeyField(
+        Cadence,
+        column_name="cadence_pk",
+        field="pk",
+        null=True,
+        index=True,
+        backref="trigger_carton_to_targets",
+    )
+    active = BooleanField(null=False)
+    valid_from = DateField(null=True)
+    valid_until = DateField(null=True)
+    added_on = DateField(null=True)
+
+    class Meta:
+        table_name = "trigger_carton_to_target"
+
+
+class TriggerMagnitude(TriggerdbBase):
+    pk = BigAutoField()
+    trigger_carton_to_target = ForeignKeyField(
+        TriggerCartonToTarget,
+        column_name="trigger_carton_to_target_pk",
+        field="pk",
+        null=True,
+        index=True,
+        backref="trigger_magnitudes",
+        on_delete="CASCADE",
+        on_update="CASCADE",
+    )
+    g = FloatField(null=True, index=True)
+    r = FloatField(null=True, index=True)
+    i = FloatField(null=True, index=True)
+    z = FloatField(null=True)
+    j = FloatField(null=True)
+    h = FloatField(null=True, index=True)
+    k = FloatField(null=True)
+    gaia_g = FloatField(null=True, index=True)
+    gaia_bp = FloatField(null=True)
+    gaia_rp = FloatField(null=True)
+    optical_prov = TextField(null=True)
+
+    class Meta:
+        table_name = "trigger_magnitude"

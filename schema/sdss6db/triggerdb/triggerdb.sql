@@ -18,35 +18,6 @@ TODO replace 'sandbox.' -> 'triggerdb.'
 -- SET search_path TO triggerdb;
 
 
-CREATE TABLE sandbox.broom_run (
-    pk INTEGER PRIMARY KEY NOT NULL,
-    repo TEXT,
-    tag TEXT,
-    plan TEXT,
-    run_started TIMESTAMP (0) WITH TIME ZONE,
-    status INTEGER,
-    added_on TIMESTAMP (0) WITH TIME ZONE);
-
-
-CREATE TABLE sandbox.broom_run_to_selector_run (
-    pk INTEGER PRIMARY KEY NOT NULL,
-    broom_run_pk INTEGER,
-    selector_run_pk INTEGER,
-    fullname TEXT,
-    description TEXT,
-    object_class TEXT,
-    owner TEXT,
-    sasdir TEXT,
-    meta_regexp TEXT,
-    active BOOLEAN,
-    /*
-    -- details TBD
-    ranking_param0 TEXT,
-    ranking_param1 REAL,
-    ranking_param2 REAL,
-    */
-    added_on TIMESTAMP (0) WITH TIME ZONE);
-
 
 CREATE TABLE sandbox.selector_run (
     pk INTEGER PRIMARY KEY NOT NULL,
@@ -61,8 +32,9 @@ CREATE TABLE sandbox.selector_run (
     cmd TEXT,
     added_on TIMESTAMP (0) WITH TIME ZONE,
     active BOOLEAN,
-    activated_on TIMESTAMP (0) WITH TIME ZONE,
-    deactivated_on TIMESTAMP (0) WITH TIME ZONE );
+    valid_from TIMESTAMP (0) WITH TIME ZONE,
+    valid_until TIMESTAMP (0) WITH TIME ZONE
+    );
 
 
 CREATE TABLE sandbox.selector_target (
@@ -83,7 +55,8 @@ CREATE TABLE sandbox.selector_target (
     ir_brightness TEXT,
     fiber_type TEXT,
     observe_from_mjd REAL,
-    observe_until_mjd REAL );
+    observe_until_mjd REAL
+    );
 
 
 
@@ -92,11 +65,132 @@ CREATE TABLE sandbox.veto_location (
     ra DOUBLE PRECISION,
     dec DOUBLE PRECISION,
     radius_deg REAL,
-    mjd_start REAL,
-    mjd_end REAL,
-    date_added TIMESTAMP (0) WITH TIME ZONE,
-    active BOOLEAN);
+    -- mjd_start REAL,
+    -- mjd_end REAL,
+    active BOOLEAN,
+    valid_from TIMESTAMP (0) WITH TIME ZONE,
+    valid_until TIMESTAMP (0) WITH TIME ZONE,
+    added_on TIMESTAMP (0) WITH TIME ZONE
+    );
 
+
+
+CREATE TABLE sandbox.broom_run (
+    pk INTEGER PRIMARY KEY NOT NULL,
+    repo TEXT,
+    tag TEXT,
+    plan TEXT,
+    run_started TIMESTAMP (0) WITH TIME ZONE,
+    status INTEGER,
+    added_on TIMESTAMP (0) WITH TIME ZONE
+    );
+
+
+CREATE TABLE sandbox.broom_run_to_selector_run (
+    pk INTEGER PRIMARY KEY NOT NULL,
+    broom_run_pk INTEGER,
+    selector_run_pk INTEGER,
+    fullname TEXT,
+    description TEXT,
+    object_class TEXT,
+    owner TEXT,
+    sasdir TEXT,
+    meta_regexp TEXT,
+    active BOOLEAN,
+    /*
+    -- details TBD
+    ranking_param0 TEXT,
+    ranking_param1 REAL,
+    ranking_param2 REAL,
+    */
+    added_on TIMESTAMP (0) WITH TIME ZONE
+    );
+
+
+/*
+
+TRIGGER versions of target, carton_to_target, magnitude
+
+These all live in triggerdb
+
+-- trigger_target
+This holds a unique list of all trigger targets that have
+ever been considered (including any targets that already existed as
+entries in targetdb.target) Rows are added as needed by the nightly
+thebroom processing run. The added_on column records when the target
+was first added to the database. Once added, these entries are never modified.
+
+
+-- trigger_carton_to_target
+This describes the time-evolving metadata
+for each target. There can be multiple entries per trigger_id, but
+only one of them is allowed to be "active" at any one time.  Changes
+are journalled via the valid_from, valid_until columns. Changes to
+target position (wrt the ra,dec in the corresponding trigger_target
+table are recorded in the delta_ra,delta_dec columns.
+The added_on column records when the entry was first added to the database.
+New runs of thebroom may mark older entries in trigger_carton_to_target
+with active=False.
+
+-- trigger_magnitude
+A new entry must be added to trigger_magnitude each time a new entry
+is added to trigger_carton_to_target
+
+*/
+
+
+CREATE TABLE sandbox.trigger_target (
+    trigger_id BIGINT PRIMARY KEY,
+    catalogid BIGINT,
+    fiber_type TEXT,
+    ra DOUBLE PRECISION,
+    dec DOUBLE PRECISION,
+    pmra REAL,
+    pmdec REAL,
+    epoch REAL,
+    parallax REAL,
+    -- active BOOLEAN,
+    -- valid_from TIMESTAMP (0) WITH TIME ZONE,
+    -- valid_until TIMESTAMP (0) WITH TIME ZONE,
+    added_on TIMESTAMP (0) WITH TIME ZONE
+    );
+
+CREATE TABLE sandbox.trigger_carton_to_target (
+    pk BIGSERIAL PRIMARY KEY NOT NULL,
+    trigger_id BIGINT,
+    lambda_eff REAL,
+    instrument_pk INTEGER,
+    delta_ra DOUBLE PRECISION,
+    delta_dec DOUBLE PRECISION,
+    can_offset BOOLEAN NOT NULL DEFAULT false,
+    inertial BOOLEAN,
+    priority INTEGER,
+    value REAL,
+    carton_pk INTEGER,
+    cadence_pk INTEGER,
+    observe_from_mjd REAL,
+    observe_until_mjd REAL,
+    active BOOLEAN,
+    valid_from TIMESTAMP (0) WITH TIME ZONE,
+    valid_until TIMESTAMP (0) WITH TIME ZONE,
+    added_on TIMESTAMP (0) WITH TIME ZONE
+    );
+
+CREATE TABLE sandbox.trigger_magnitude (
+    pk BIGSERIAL PRIMARY KEY NOT NULL,
+    trigger_carton_to_target_pk BIGINT,
+    g REAL,
+    r REAL,
+    i REAL,
+    z REAL,
+    j REAL,
+    h REAL,
+    k REAL,
+    gaia_g REAL,
+    gaia_bp REAL,
+    gaia_rp REAL,
+    optical_prov TEXT
+    );
 
 -- Foreign keys
 
@@ -106,17 +200,42 @@ ALTER TABLE ONLY sandbox.broom_run_to_selector_run
     ON UPDATE CASCADE ON DELETE CASCADE;
 
 ALTER TABLE ONLY sandbox.broom_run_to_selector_run
-    ADD CONSTRAINT selector_run_fk
+    ADD CONSTRAINT broom_run_to_selector_run_selector_run_fk
     FOREIGN KEY (selector_run_pk) REFERENCES sandbox.selector_run(pk)
     ON UPDATE CASCADE ON DELETE CASCADE;
 
 ALTER TABLE ONLY sandbox.selector_target
-    ADD CONSTRAINT selector_run_fk
+    ADD CONSTRAINT selector_target_selector_run_fk
     FOREIGN KEY (selector_run_pk) REFERENCES sandbox.selector_run(pk)
     ON UPDATE CASCADE ON DELETE CASCADE;
 
 
+ALTER TABLE ONLY sandbox.trigger_carton_to_target
+    ADD CONSTRAINT trigger_carton_to_target_trigger_id_fk
+    FOREIGN KEY (trigger_id) REFERENCES sandbox.trigger_target(trigger_id)
+    ON UPDATE CASCADE ON DELETE CASCADE;
 
+/* Defer the below until doing the real thing */
+ALTER TABLE ONLY sandbox.trigger_carton_to_target
+    ADD CONSTRAINT trigger_carton_to_target_carton_fk
+    FOREIGN KEY (carton_pk) REFERENCES targetdb.carton(pk)
+    ON UPDATE CASCADE ON DELETE CASCADE;
+
+ALTER TABLE ONLY sandbox.trigger_carton_to_target
+    ADD CONSTRAINT trigger_carton_to_target_instrument_fk
+    FOREIGN KEY (instrument_pk) REFERENCES targetdb.instrument(pk)
+    ON UPDATE CASCADE ON DELETE CASCADE;
+
+ALTER TABLE ONLY sandbox.trigger_carton_to_target
+    ADD CONSTRAINT trigger_carton_to_target_cadence_fk
+    FOREIGN KEY (cadence_pk) REFERENCES targetdb.cadence(pk)
+    ON UPDATE CASCADE ON DELETE CASCADE;
+/* Defer the above until doing the real thing */
+
+ALTER TABLE ONLY sandbox.trigger_magnitude
+    ADD CONSTRAINT trigger_carton_to_target_fk
+    FOREIGN KEY (trigger_carton_to_target_pk) REFERENCES sandbox.trigger_carton_to_target(pk)
+    ON UPDATE CASCADE ON DELETE CASCADE;
 
 
 -- Indices
@@ -124,7 +243,6 @@ ALTER TABLE ONLY sandbox.selector_target
 CREATE INDEX CONCURRENTLY trigger_selector_target_q3c_ang2ipix_idx
     ON sandbox.selector_target
     USING BTREE(q3c_ang2ipix(ra, dec));
-
 
 CREATE INDEX CONCURRENTLY trigger_veto_location_q3c_ang2ipix_idx
     ON sandbox.veto_location
@@ -147,80 +265,41 @@ CREATE INDEX CONCURRENTLY trigger_selector_run_selector_idx
     USING BTREE(selector);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-/*
-Set of targetdb tables used by TRIGGER
-Modelled on the SDSS-V catalogdb.too_target and catalogdb.too_metadata tables
-
-DEBUG version initially puts all of these tables in the sandbox.
-TODO replace 'sandbox.' -> 'triggerdb.'
-
-TOD move this section into targetdb/targetdb.sql 
-
-*/
-CREATE TABLE sandbox.trigger_target (
-    trigger_id BIGINT PRIMARY KEY,
-    -- catalogid BIGINT,
-    fiber_type TEXT,
-    ra DOUBLE PRECISION,
-    dec DOUBLE PRECISION,
-    pmra REAL,
-    pmdec REAL,
-    epoch REAL,
-    parallax REAL,
-    added_date TIMESTAMP (0) WITH TIME ZONE
-);
-
-CREATE INDEX ON sandbox.trigger_target (added_date);
--- CREATE INDEX ON sandbox.trigger_target (catalogid);
+CREATE INDEX ON sandbox.trigger_target (catalogid);
+CREATE INDEX ON sandbox.trigger_target (fiber_type);
 CREATE INDEX ON sandbox.trigger_target (q3c_ang2ipix(ra, dec));
+CREATE INDEX ON sandbox.trigger_target (added_on);
 
-CREATE TABLE sandbox.trigger_metadata (
-    trigger_id BIGINT PRIMARY KEY REFERENCES sandbox.trigger_target(trigger_id),
-    sky_brightness_mode TEXT,
-    lambda_eff REAL,
-    u_mag REAL,
-    g_mag REAL,
-    r_mag REAL,
-    i_mag REAL,
-    z_mag REAL,
-    optical_prov TEXT,
-    gaia_bp_mag REAL,
-    gaia_rp_mag REAL,
-    gaia_g_mag REAL,
-    h_mag REAL,
-    delta_ra REAL,
-    delta_dec REAL,
-    can_offset BOOLEAN,
-    inertial BOOLEAN,
-    n_exposures SMALLINT,
-    priority SMALLINT,
-    active BOOLEAN,
-    observe_from_mjd REAL,
-    observe_until_mjd REAL,
-    last_modified_date TIMESTAMP (0) WITH TIME ZONE
-);
+
+CREATE INDEX ON sandbox.trigger_carton_to_target (instrument_pk);
+CREATE INDEX ON sandbox.trigger_carton_to_target (priority);
+CREATE INDEX ON sandbox.trigger_carton_to_target (observe_from_mjd);
+CREATE INDEX ON sandbox.trigger_carton_to_target (observe_until_mjd);
+CREATE INDEX ON sandbox.trigger_carton_to_target (active);
+CREATE INDEX ON sandbox.trigger_carton_to_target (valid_from);
+CREATE INDEX ON sandbox.trigger_carton_to_target (valid_until);
+CREATE INDEX ON sandbox.trigger_carton_to_target (added_on);
+
+CREATE INDEX ON sandbox.trigger_magnitude (g);
+CREATE INDEX ON sandbox.trigger_magnitude (r);
+CREATE INDEX ON sandbox.trigger_magnitude (i);
+CREATE INDEX ON sandbox.trigger_magnitude (gaia_g);
+CREATE INDEX ON sandbox.trigger_magnitude (h);
+
+
+
+
+
 
 
 /*
-catalogdb table used by TRIGGER to link to catalogdb.catalog
+catalogdb table used by TRIGGER to link entries in
+trigger_target to catalogdb.catalog
 
 DEBUG version initially puts all of these tables in the sandbox.
 TODO replace 'sandbox.' -> 'catalogdb'
 
-TOD move this section into catalogdb/trigger/trigger.sql 
+TOD move this section into catalogdb/catalogdb.sql
 
 */
 
@@ -241,7 +320,7 @@ CREATE INDEX catalog_to_trigger_target_version_id_idx ON sandbox.catalog_to_trig
 
 
 
-/* 
+/*
 CREATE TABLE sandbox.trigger_target (
     -- pk BIGINT PRIMARY KEY NOT NULL,
     catalogid BIGINT PRIMARY KEY NOT NULL,
