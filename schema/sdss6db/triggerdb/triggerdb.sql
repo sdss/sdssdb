@@ -20,25 +20,28 @@ TODO replace 'sandbox.' -> 'triggerdb.'
 
 
 CREATE TABLE sandbox.selector_run (
-    pk INTEGER PRIMARY KEY NOT NULL,
+    pk SERIAL PRIMARY KEY NOT NULL,
     selector TEXT NOT NULL,
     repo TEXT,
     tag TEXT,
-    time_started TIMESTAMP (0) WITH TIME ZONE,
-    time_datafile TIMESTAMP (0) WITH TIME ZONE,
+    time_started TEXT,
+    time_datafile TEXT,
     chpc_username TEXT,
-    datafilename TEXT,
+    metafile TEXT,
+    metafile_timestamp TIMESTAMP (0) WITH TIME ZONE,
+    datafile TEXT,
+    datafile_timestamp TIMESTAMP (0) WITH TIME ZONE,
     mode TEXT,
     cmd TEXT,
     added_on TIMESTAMP (0) WITH TIME ZONE,
-    active BOOLEAN,
-    valid_from TIMESTAMP (0) WITH TIME ZONE,
-    valid_until TIMESTAMP (0) WITH TIME ZONE
+    active BOOLEAN
+    -- valid_from TIMESTAMP (0) WITH TIME ZONE,
+    -- valid_until TIMESTAMP (0) WITH TIME ZONE
     );
 
 
 CREATE TABLE sandbox.selector_target (
-    pk BIGINT PRIMARY KEY NOT NULL,
+    pk BIGSERIAL PRIMARY KEY NOT NULL,
     selector_run_pk INTEGER NOT NULL,
     sel_objid TEXT,
     ra DOUBLE PRECISION,
@@ -61,7 +64,7 @@ CREATE TABLE sandbox.selector_target (
 
 
 CREATE TABLE sandbox.veto_location (
-    pk INTEGER PRIMARY KEY NOT NULL,
+    pk SERIAL PRIMARY KEY NOT NULL,
     ra DOUBLE PRECISION,
     dec DOUBLE PRECISION,
     radius_deg REAL,
@@ -70,24 +73,24 @@ CREATE TABLE sandbox.veto_location (
     active BOOLEAN,
     valid_from TIMESTAMP (0) WITH TIME ZONE,
     valid_until TIMESTAMP (0) WITH TIME ZONE,
-    added_on TIMESTAMP (0) WITH TIME ZONE
+    added_on TIMESTAMP (0) WITH TIME ZONE default current_timestamp
     );
 
 
 
 CREATE TABLE sandbox.broom_run (
-    pk INTEGER PRIMARY KEY NOT NULL,
+    pk SERIAL PRIMARY KEY NOT NULL,
     repo TEXT,
     tag TEXT,
     plan TEXT,
     run_started TIMESTAMP (0) WITH TIME ZONE,
     status INTEGER,
-    added_on TIMESTAMP (0) WITH TIME ZONE
+    added_on TIMESTAMP (0) WITH TIME ZONE default current_timestamp
     );
 
 
 CREATE TABLE sandbox.broom_run_to_selector_run (
-    pk INTEGER PRIMARY KEY NOT NULL,
+    pk SERIAL PRIMARY KEY NOT NULL,
     broom_run_pk INTEGER,
     selector_run_pk INTEGER,
     fullname TEXT,
@@ -103,7 +106,7 @@ CREATE TABLE sandbox.broom_run_to_selector_run (
     ranking_param1 REAL,
     ranking_param2 REAL,
     */
-    added_on TIMESTAMP (0) WITH TIME ZONE
+    added_on TIMESTAMP (0) WITH TIME ZONE default current_timestamp
     );
 
 
@@ -140,7 +143,7 @@ is added to trigger_carton_to_target
 
 
 CREATE TABLE sandbox.trigger_target (
-    trigger_id BIGINT PRIMARY KEY,
+    trigger_id BIGSERIAL PRIMARY KEY,
     catalogid BIGINT,
     fiber_type TEXT,
     ra DOUBLE PRECISION,
@@ -152,7 +155,7 @@ CREATE TABLE sandbox.trigger_target (
     -- active BOOLEAN,
     -- valid_from TIMESTAMP (0) WITH TIME ZONE,
     -- valid_until TIMESTAMP (0) WITH TIME ZONE,
-    added_on TIMESTAMP (0) WITH TIME ZONE
+    added_on TIMESTAMP (0) WITH TIME ZONE default current_timestamp
     );
 
 CREATE TABLE sandbox.trigger_carton_to_target (
@@ -173,7 +176,7 @@ CREATE TABLE sandbox.trigger_carton_to_target (
     active BOOLEAN,
     valid_from TIMESTAMP (0) WITH TIME ZONE,
     valid_until TIMESTAMP (0) WITH TIME ZONE,
-    added_on TIMESTAMP (0) WITH TIME ZONE
+    added_on TIMESTAMP (0) WITH TIME ZONE default current_timestamp
     );
 
 CREATE TABLE sandbox.trigger_magnitude (
@@ -190,6 +193,13 @@ CREATE TABLE sandbox.trigger_magnitude (
     gaia_bp REAL,
     gaia_rp REAL,
     optical_prov TEXT
+    );
+
+CREATE TABLE sandbox.trigger_c2t_to_selector_target (
+    pk BIGSERIAL PRIMARY KEY NOT NULL,
+    trigger_carton_to_target_pk BIGINT,
+    selector_target_pk BIGINT,
+    added_on TIMESTAMP (0) WITH TIME ZONE default current_timestamp
     );
 
 -- Foreign keys
@@ -230,13 +240,24 @@ ALTER TABLE ONLY sandbox.trigger_carton_to_target
     ADD CONSTRAINT trigger_carton_to_target_cadence_fk
     FOREIGN KEY (cadence_pk) REFERENCES targetdb.cadence(pk)
     ON UPDATE CASCADE ON DELETE CASCADE;
-/* Defer the above until doing the real thing */
+/* Defer the above until doing the real thing
 
 ALTER TABLE ONLY sandbox.trigger_magnitude
     ADD CONSTRAINT trigger_carton_to_target_fk
     FOREIGN KEY (trigger_carton_to_target_pk) REFERENCES sandbox.trigger_carton_to_target(pk)
     ON UPDATE CASCADE ON DELETE CASCADE;
 
+ALTER TABLE ONLY sandbox.trigger_c2t_to_selector_target
+    ADD CONSTRAINT trigger_c2t_to_selector_target_tc2t_fk
+    FOREIGN KEY (trigger_carton_to_target_pk) REFERENCES sandbox.trigger_carton_to_target(pk)
+    ON UPDATE CASCADE ON DELETE CASCADE;
+
+ALTER TABLE ONLY sandbox.trigger_c2t_to_selector_target
+    ADD CONSTRAINT trigger_c2t_to_selector_target_selector_target_fk
+    FOREIGN KEY (selector_target_pk) REFERENCES sandbox.selector_target(pk)
+    ON UPDATE CASCADE ON DELETE CASCADE;
+
+*/
 
 -- Indices
 

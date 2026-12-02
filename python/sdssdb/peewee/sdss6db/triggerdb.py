@@ -37,7 +37,8 @@ from .targetdb import Instrument, Cadence, Carton
 
 class TriggerdbBase(BaseModel):
     class Meta:
-        schema = "triggerdb"
+        # schema = "triggerdb"
+        schema = "sandbox"
         database = database
         use_reflection = False
 
@@ -60,16 +61,19 @@ class SelectorRun(TriggerdbBase):
     selector = TextField(null=False)
     repo = TextField(null=True)
     tag = TextField(null=True)
-    time_started = DateField(null=True)
-    time_datafile = DateField(null=True)
+    time_started = TextField(null=True)
+    time_datafile = TextField(null=True)
     chpc_username = TextField(null=True)
-    datafilename = TextField(null=True)
+    metafile = TextField(null=True)
+    metafile_timestamp = DateField(null=True)
+    datafile = TextField(null=True)
+    datafile_timestamp = DateField(null=True)
     mode = TextField(null=True)
     cmd = TextField(null=True)
     added_on = DateField(null=True)
     active = BooleanField(null=False)
-    activated_on = DateField(null=True)
-    deactivated_on = DateField(null=True)
+    # activated_on = DateField(null=True)
+    # deactivated_on = DateField(null=True)
 
     class Meta:
         table_name = "selector_run"
@@ -243,3 +247,26 @@ class TriggerMagnitude(TriggerdbBase):
 
     class Meta:
         table_name = "trigger_magnitude"
+
+
+class TriggerC2tToSelectorTarget(TriggerdbBase):
+    pk = BigAutoField()
+    trigger_c2t = ForeignKeyField(
+        TriggerCartonToTarget,
+        column_name="trigger_carton_to_target_pk",
+        field="pk",
+        null=True,
+        index=True,
+        backref="trigger_c2t_to_selector_targets",
+    )
+    selector_target = ForeignKeyField(
+        SelectorTarget,
+        column_name="selector_target_pk",
+        field="pk",
+        null=True,
+        index=True,
+        backref="trigger_c2t_to_selector_targets",
+    )
+
+    class Meta:
+        table_name = "trigger_c2t_to_selector_target"
