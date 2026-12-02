@@ -17,7 +17,7 @@ from peewee import (
     BigAutoField,
     BigIntegerField,
     BooleanField,
-    DateField,
+    DateTimeField,
     # DeferredThroughModel,
     DoubleField,
     FloatField,
@@ -48,9 +48,9 @@ class BroomRun(TriggerdbBase):
     repo = TextField(null=True)
     tag = TextField(null=True)
     plan = TextField(null=True)
-    run_started = DateField(null=True)
+    run_started = DateTimeField(null=True)
     status = IntegerField(null=True)
-    added_on = DateField(null=True)
+    added_on = DateTimeField(null=True)
 
     class Meta:
         table_name = "broom_run"
@@ -65,15 +65,15 @@ class SelectorRun(TriggerdbBase):
     time_datafile = TextField(null=True)
     chpc_username = TextField(null=True)
     metafile = TextField(null=True)
-    metafile_timestamp = DateField(null=True)
+    metafile_timestamp = DateTimeField(null=True)
     datafile = TextField(null=True)
-    datafile_timestamp = DateField(null=True)
+    datafile_timestamp = DateTimeField(null=True)
     mode = TextField(null=True)
     cmd = TextField(null=True)
-    added_on = DateField(null=True)
+    added_on = DateTimeField(null=True)
     active = BooleanField(null=False)
-    # activated_on = DateField(null=True)
-    # deactivated_on = DateField(null=True)
+    # activated_on = DateTimeField(null=True)
+    # deactivated_on = DateTimeField(null=True)
 
     class Meta:
         table_name = "selector_run"
@@ -101,7 +101,7 @@ class BroomRunToSelectorRun(TriggerdbBase):
     meta_regexp = TextField(null=True)
     active = BooleanField(null=False)
     # add ranking params
-    added_on = DateField(null=True)
+    added_on = DateTimeField(null=True)
 
     class Meta:
         table_name = "broom_run_to_selector_run"
@@ -129,8 +129,8 @@ class SelectorTarget(TriggerdbBase):
     opt_brightness = TextField(null=True)
     ir_brightness = TextField(null=True)
     fiber_type = TextField(null=True)
-    observe_from_mjd = FloatField(null=True)
-    observe_until_mjd = FloatField(null=True)
+    observe_from = FloatField(null=True)
+    observe_until = FloatField(null=True)
 
     class Meta:
         table_name = "selector_target"
@@ -146,9 +146,9 @@ class TriggerVetoLocation(TriggerdbBase):
     # mjd_start = FloatField(null=True)
     # mjd_end = FloatField(null=True)
     active = BooleanField(null=False)
-    valid_from = DateField(null=True)
-    valid_until = DateField(null=True)
-    added_on = DateField(null=True)
+    valid_from = DateTimeField(null=True)
+    valid_until = DateTimeField(null=True)
+    added_on = DateTimeField(null=True)
 
     class Meta:
         table_name = "veto_location"
@@ -163,7 +163,7 @@ class TriggerTarget(TriggerdbBase):
     pmdec = FloatField(null=True)
     epoch = FloatField(null=True)
     parallax = FloatField(null=True)
-    added_on = DateField(null=True)
+    added_on = DateTimeField(null=True)
 
     class Meta:
         table_name = "trigger_target"
@@ -213,9 +213,9 @@ class TriggerCartonToTarget(TriggerdbBase):
         backref="trigger_carton_to_targets",
     )
     active = BooleanField(null=False)
-    valid_from = DateField(null=True)
-    valid_until = DateField(null=True)
-    added_on = DateField(null=True)
+    valid_from = DateTimeField(null=True)
+    valid_until = DateTimeField(null=True)
+    added_on = DateTimeField(null=True)
 
     class Meta:
         table_name = "trigger_carton_to_target"

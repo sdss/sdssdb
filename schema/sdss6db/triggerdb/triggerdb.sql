@@ -57,8 +57,8 @@ CREATE TABLE sandbox.selector_target (
     opt_brightness TEXT,
     ir_brightness TEXT,
     fiber_type TEXT,
-    observe_from_mjd REAL,
-    observe_until_mjd REAL
+    observe_from REAL,
+    observe_until REAL
     );
 
 
