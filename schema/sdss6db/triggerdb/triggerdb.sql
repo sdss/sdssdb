@@ -144,7 +144,7 @@ is added to trigger_carton_to_target
 
 CREATE TABLE sandbox.trigger_target (
     trigger_id BIGSERIAL PRIMARY KEY,
-    catalogid BIGINT,
+    -- catalogid BIGINT,
     fiber_type TEXT,
     ra DOUBLE PRECISION,
     dec DOUBLE PRECISION,

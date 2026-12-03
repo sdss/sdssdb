@@ -156,7 +156,7 @@ class TriggerVetoLocation(TriggerdbBase):
 
 class TriggerTarget(TriggerdbBase):
     trigger_id = BigAutoField()
-    catalogid = BigIntegerField(null=True, index=True)
+    # catalogid = BigIntegerField(null=True, index=True)
     ra = DoubleField(null=True)
     dec = DoubleField(null=True)
     pmra = FloatField(null=True)
