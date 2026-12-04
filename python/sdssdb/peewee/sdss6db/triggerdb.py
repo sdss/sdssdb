@@ -32,7 +32,7 @@ from peewee import (
 
 from .. import BaseModel
 from . import database
-from .targetdb import Instrument, Cadence, Carton
+from .targetdb import Instrument, Cadence, Carton, Observatory, Field
 
 
 class TriggerdbBase(BaseModel):
@@ -64,6 +64,7 @@ class SelectorRun(TriggerdbBase):
     time_started = TextField(null=True)
     time_datafile = TextField(null=True)
     chpc_username = TextField(null=True)
+    time_slug = TextField(null=True)
     metafile = TextField(null=True)
     metafile_timestamp = DateTimeField(null=True)
     datafile = TextField(null=True)
@@ -193,6 +194,7 @@ class TriggerCartonToTarget(TriggerdbBase):
     delta_dec = DoubleField(null=True)
     can_offset = BooleanField(null=False, default=False)
     inertial = BooleanField(null=True)
+    score = FloatField(null=True)
     priority = IntegerField(null=True, index=True)
     value = FloatField(null=True)
     carton = ForeignKeyField(
@@ -271,3 +273,56 @@ class TriggerC2tToSelectorTarget(TriggerdbBase):
 
     class Meta:
         table_name = "trigger_c2t_to_selector_target"
+
+
+class TriggerField(TriggerdbBase):
+    pk = AutoField()
+    trigger_field_id = IntegerField(null=True, index=True)
+    racen = DoubleField(null=False)
+    deccen = DoubleField(null=False)
+    position_angle = FloatField(null=True)
+    cadence = ForeignKeyField(
+        Cadence,
+        column_name="cadence_pk",
+        field="pk",
+        null=True,
+        index=True,
+        backref="trigger_fields",
+    )
+    observatory = ForeignKeyField(
+        Observatory,
+        column_name="observatory_pk",
+        field="pk",
+        null=True,
+        index=True,
+        backref="fields",
+    )
+    observe_from_mjd = FloatField(null=True)
+    observe_until_mjd = FloatField(null=True)
+    merit = FloatField(null=True)
+    active = BooleanField(null=False)
+    added_on = DateTimeField(null=True)
+
+    class Meta:
+        table_name = "trigger_field"
+
+
+class TriggerFieldToTargetField(TriggerdbBase):
+    pk = AutoField()
+    trigger_field = ForeignKeyField(
+        TriggerField,
+        column_name="trigger_field_pk",
+        field="pk",
+        null=True,
+        index=True,
+        backref="trigger_fields",
+    )
+    target_field = ForeignKeyField(
+        Field,
+        column_name="target_field_pk",
+        field="pk",
+        null=True,
+        index=True,
+        backref="target_fields",
+    )
+    added_on = DateTimeField(null=True)

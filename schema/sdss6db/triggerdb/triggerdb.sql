@@ -27,6 +27,7 @@ CREATE TABLE sandbox.selector_run (
     time_started TEXT,
     time_datafile TEXT,
     chpc_username TEXT,
+    time_slug TEXT,
     metafile TEXT,
     metafile_timestamp TIMESTAMP (0) WITH TIME ZONE,
     datafile TEXT,
@@ -170,6 +171,7 @@ CREATE TABLE sandbox.trigger_carton_to_target (
     delta_dec DOUBLE PRECISION,
     can_offset BOOLEAN NOT NULL DEFAULT false,
     inertial BOOLEAN,
+    score REAL,
     priority INTEGER,
     value REAL,
     carton_pk INTEGER,
@@ -205,6 +207,38 @@ CREATE TABLE sandbox.trigger_c2t_to_selector_target (
     added_on TIMESTAMP (0) WITH TIME ZONE default current_timestamp
     );
 
+CREATE TABLE sandbox.c2t_to_trigger_c2t (
+    pk BIGSERIAL PRIMARY KEY NOT NULL,
+    carton_to_target_pk BIGINT,
+    trigger_carton_to_target_pk BIGINT,
+    last_modified TIMESTAMP (0) WITH TIME ZONE default current_timestamp
+    );
+
+/* managed by TheBroom */
+CREATE TABLE sandbox.trigger_field (
+    pk SERIAL PRIMARY KEY NOT NULL,
+    trigger_field_id INTEGER,   -- can be duplicated by replacements
+    racen DOUBLE PRECISION NOT NULL,
+    deccen DOUBLE PRECISION NOT NULL,
+    position_angle REAL,
+    cadence_pk INTEGER,
+    observatory_pk INTEGER,  -- or better in trigger_field_to_target_field?
+    observe_from_mjd REAL,
+    observe_until_mjd REAL,
+    merit REAL,
+    active BOOLEAN,
+    added_on TIMESTAMP (0) WITH TIME ZONE default current_timestamp
+    );
+
+/* managed by ninja */
+CREATE TABLE sandbox.trigger_field_to_target_field (
+    pk SERIAL PRIMARY KEY NOT NULL,
+    trigger_field_pk INTEGER,
+    target_field_pk INTEGER,
+    added_on TIMESTAMP (0) WITH TIME ZONE default current_timestamp
+);
+
+
 -- Foreign keys
 
 ALTER TABLE ONLY sandbox.broom_run_to_selector_run
@@ -228,7 +262,7 @@ ALTER TABLE ONLY sandbox.trigger_carton_to_target
     FOREIGN KEY (trigger_id) REFERENCES sandbox.trigger_target(trigger_id)
     ON UPDATE CASCADE ON DELETE CASCADE;
 
-/* Defer the below until doing the real thing */
+/* Defer the below until doing the real thing
 ALTER TABLE ONLY sandbox.trigger_carton_to_target
     ADD CONSTRAINT trigger_carton_to_target_carton_fk
     FOREIGN KEY (carton_pk) REFERENCES targetdb.carton(pk)
@@ -243,7 +277,8 @@ ALTER TABLE ONLY sandbox.trigger_carton_to_target
     ADD CONSTRAINT trigger_carton_to_target_cadence_fk
     FOREIGN KEY (cadence_pk) REFERENCES targetdb.cadence(pk)
     ON UPDATE CASCADE ON DELETE CASCADE;
-/* Defer the above until doing the real thing
+
+Defer the above until doing the real thing */
 
 ALTER TABLE ONLY sandbox.trigger_magnitude
     ADD CONSTRAINT trigger_carton_to_target_fk
@@ -260,6 +295,23 @@ ALTER TABLE ONLY sandbox.trigger_c2t_to_selector_target
     FOREIGN KEY (selector_target_pk) REFERENCES sandbox.selector_target(pk)
     ON UPDATE CASCADE ON DELETE CASCADE;
 
+/* Defer the below until doing the real thing
+
+ALTER TABLE ONLY sandbox.c2t_to_trigger_c2t
+    ADD CONSTRAINT c2t_to_trigger_c2t_carton_to_target_fk
+    FOREIGN KEY (carton_to_target_pk) REFERENCES targetdb.carton_to_target_pk
+    ON UPDATE CASCADE ON DELETE CASCADE;
+*/
+
+ALTER TABLE ONLY sandbox.c2t_to_trigger_c2t
+    ADD CONSTRAINT c2t_to_trigger_c2t_trigger_carton_to_target_fk
+    FOREIGN KEY (trigger_carton_to_target_pk) REFERENCES sandbox.trigger_carton_to_target(pk)
+    ON UPDATE CASCADE ON DELETE CASCADE;
+
+
+
+/*
+TODO add foriegn keys and indices for trigger field tables
 */
 
 -- Indices
@@ -287,6 +339,14 @@ CREATE INDEX CONCURRENTLY trigger_broom_run_to_selector_run_active_idx
 CREATE INDEX CONCURRENTLY trigger_selector_run_selector_idx
     ON sandbox.selector_run
     USING BTREE(selector);
+
+CREATE INDEX CONCURRENTLY trigger_selector_run_time_slug_idx
+    ON sandbox.selector_run
+    USING BTREE(time_slug);
+
+CREATE INDEX CONCURRENTLY trigger_selector_run_metafile_idx
+    ON sandbox.selector_run
+    USING BTREE(metafile);
 
 
 CREATE INDEX ON sandbox.trigger_target (catalogid);
