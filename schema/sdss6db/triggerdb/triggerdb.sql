@@ -58,10 +58,13 @@ CREATE TABLE sandbox.selector_target (
     ir_brightness TEXT,
     fiber_type TEXT,
     observe_from REAL,
-    observe_until REAL
+    observe_until REAL,
+    active BOOLEAN
     );
 
 
+/*
+TBD if the db is the best location for this information
 
 CREATE TABLE sandbox.veto_location (
     pk SERIAL PRIMARY KEY NOT NULL,
@@ -75,7 +78,7 @@ CREATE TABLE sandbox.veto_location (
     valid_until TIMESTAMP (0) WITH TIME ZONE,
     added_on TIMESTAMP (0) WITH TIME ZONE default current_timestamp
     );
-
+*/
 
 
 CREATE TABLE sandbox.broom_run (
@@ -174,8 +177,8 @@ CREATE TABLE sandbox.trigger_carton_to_target (
     observe_from_mjd REAL,
     observe_until_mjd REAL,
     active BOOLEAN,
-    valid_from TIMESTAMP (0) WITH TIME ZONE,
-    valid_until TIMESTAMP (0) WITH TIME ZONE,
+    active_from TIMESTAMP (0) WITH TIME ZONE,
+    active_until TIMESTAMP (0) WITH TIME ZONE,
     added_on TIMESTAMP (0) WITH TIME ZONE default current_timestamp
     );
 

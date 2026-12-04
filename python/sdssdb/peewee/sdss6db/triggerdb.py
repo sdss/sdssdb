@@ -131,27 +131,28 @@ class SelectorTarget(TriggerdbBase):
     fiber_type = TextField(null=True)
     observe_from = FloatField(null=True)
     observe_until = FloatField(null=True)
+    active = BooleanField(null=False)
 
     class Meta:
         table_name = "selector_target"
 
 
-class TriggerVetoLocation(TriggerdbBase):
-    pk = BigAutoField()
-    ra = DoubleField(null=True)
-    dec = DoubleField(null=True)
-    radius_deg = FloatField(null=True)
-    merit = FloatField(null=True)
-    n_exposures = IntegerField(null=True)
-    # mjd_start = FloatField(null=True)
-    # mjd_end = FloatField(null=True)
-    active = BooleanField(null=False)
-    valid_from = DateTimeField(null=True)
-    valid_until = DateTimeField(null=True)
-    added_on = DateTimeField(null=True)
-
-    class Meta:
-        table_name = "veto_location"
+# class TriggerVetoLocation(TriggerdbBase):
+#     pk = BigAutoField()
+#     ra = DoubleField(null=True)
+#     dec = DoubleField(null=True)
+#     radius_deg = FloatField(null=True)
+#     merit = FloatField(null=True)
+#     n_exposures = IntegerField(null=True)
+#     # mjd_start = FloatField(null=True)
+#     # mjd_end = FloatField(null=True)
+#     active = BooleanField(null=False)
+#     valid_from = DateTimeField(null=True)
+#     valid_until = DateTimeField(null=True)
+#     added_on = DateTimeField(null=True)
+#
+#     class Meta:
+#         table_name = "veto_location"
 
 
 class TriggerTarget(TriggerdbBase):
@@ -213,8 +214,8 @@ class TriggerCartonToTarget(TriggerdbBase):
         backref="trigger_carton_to_targets",
     )
     active = BooleanField(null=False)
-    valid_from = DateTimeField(null=True)
-    valid_until = DateTimeField(null=True)
+    active_from = DateTimeField(null=True)
+    active_until = DateTimeField(null=True)
     added_on = DateTimeField(null=True)
 
     class Meta:
