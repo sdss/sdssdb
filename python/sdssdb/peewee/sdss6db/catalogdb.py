@@ -3840,6 +3840,18 @@ class HIC_v1(CatalogdbModel):
         table_name = "hic_v1"
 
 
+class Version(CatalogdbModel):
+    """Model for the version table."""
+
+    id = AutoField()
+    plan = TextField(null=False)
+    tag = TextField(null=False)
+
+    class Meta:
+        table_name = "version"
+        use_reflection = False
+
+
 class Catalog(CatalogdbModel):
     catalogid = BigIntegerField(primary_key=True)
     healpix_29 = BigIntegerField(null=True, index=True)
@@ -3851,7 +3863,15 @@ class Catalog(CatalogdbModel):
     parallax = FloatField(null=True)
     added_by = TextField(null=True, index=True)
     added_on = DateTimeField(null=True)
-    version = TextField(null=True, index=True)
+
+    version = ForeignKeyField(
+        Version,
+        field="id",
+        column_name="version_id",
+        backref="+",
+        null=True,
+        index=True,
+    )
 
     class Meta:
         table_name = "catalog"
@@ -3859,7 +3879,6 @@ class Catalog(CatalogdbModel):
 
 class CatalogToAllWise(CatalogdbModel):
     healpix_29 = BigIntegerField(null=True)
-    version = TextField(null=True, index=True)
     distance = DoubleField(null=True)
     best = BooleanField(null=True)
     added_by_phase = SmallIntegerField(null=True)
@@ -3871,6 +3890,14 @@ class CatalogToAllWise(CatalogdbModel):
         column_name="catalogid",
         backref="+",
         null=True,
+    )
+    version = ForeignKeyField(
+        Version,
+        field="id",
+        column_name="version_id",
+        backref="+",
+        null=True,
+        index=True,
     )
     target = ForeignKeyField(
         AllWise,
@@ -3887,7 +3914,6 @@ class CatalogToAllWise(CatalogdbModel):
 
 class CatalogToDue_Rhythm_Superset(CatalogdbModel):
     healpix_29 = BigIntegerField(null=True)
-    version = TextField(null=True, index=True)
     distance = DoubleField(null=True)
     best = BooleanField(null=True)
     added_by_phase = SmallIntegerField(null=True)
@@ -3899,6 +3925,14 @@ class CatalogToDue_Rhythm_Superset(CatalogdbModel):
         column_name="catalogid",
         backref="+",
         null=True,
+    )
+    version = ForeignKeyField(
+        Version,
+        field="id",
+        column_name="version_id",
+        backref="+",
+        null=True,
+        index=True,
     )
     target = ForeignKeyField(
         DueRhythmSuperset,
@@ -3915,7 +3949,6 @@ class CatalogToDue_Rhythm_Superset(CatalogdbModel):
 
 class CatalogToeRASSC3_Main_LS10_Public_27jul2026(CatalogdbModel):
     healpix_29 = BigIntegerField(null=True)
-    version = TextField(null=True, index=True)
     distance = DoubleField(null=True)
     best = BooleanField(null=True)
     added_by_phase = SmallIntegerField(null=True)
@@ -3927,6 +3960,14 @@ class CatalogToeRASSC3_Main_LS10_Public_27jul2026(CatalogdbModel):
         column_name="catalogid",
         backref="+",
         null=True,
+    )
+    version = ForeignKeyField(
+        Version,
+        field="id",
+        column_name="version_id",
+        backref="+",
+        null=True,
+        index=True,
     )
     target = ForeignKeyField(
         eRASSC3_Main_LS10_Public_27jul2026,
@@ -3943,7 +3984,6 @@ class CatalogToeRASSC3_Main_LS10_Public_27jul2026(CatalogdbModel):
 
 class CatalogToGaia_DR3(CatalogdbModel):
     healpix_29 = BigIntegerField(null=True)
-    version = TextField(null=True, index=True)
     distance = DoubleField(null=True)
     best = BooleanField(null=True)
     added_by_phase = SmallIntegerField(null=True)
@@ -3955,6 +3995,14 @@ class CatalogToGaia_DR3(CatalogdbModel):
         column_name="catalogid",
         backref="+",
         null=True,
+    )
+    version = ForeignKeyField(
+        Version,
+        field="id",
+        column_name="version_id",
+        backref="+",
+        null=True,
+        index=True,
     )
     target = ForeignKeyField(
         Gaia_DR3,
@@ -3971,7 +4019,6 @@ class CatalogToGaia_DR3(CatalogdbModel):
 
 class CatalogToHIC_v1(CatalogdbModel):
     healpix_29 = BigIntegerField(null=True)
-    version = TextField(null=True, index=True)
     distance = DoubleField(null=True)
     best = BooleanField(null=True)
     added_by_phase = SmallIntegerField(null=True)
@@ -3983,6 +4030,14 @@ class CatalogToHIC_v1(CatalogdbModel):
         column_name="catalogid",
         backref="+",
         null=True,
+    )
+    version = ForeignKeyField(
+        Version,
+        field="id",
+        column_name="version_id",
+        backref="+",
+        null=True,
+        index=True,
     )
     target = ForeignKeyField(
         HIC_v1,
@@ -3999,7 +4054,6 @@ class CatalogToHIC_v1(CatalogdbModel):
 
 class CatalogToSDSS5_Skies_v2(CatalogdbModel):
     healpix_29 = BigIntegerField(null=True)
-    version = TextField(null=True, index=True)
     distance = DoubleField(null=True)
     best = BooleanField(null=True)
     added_by_phase = SmallIntegerField(null=True)
@@ -4011,6 +4065,14 @@ class CatalogToSDSS5_Skies_v2(CatalogdbModel):
         column_name="catalogid",
         backref="+",
         null=True,
+    )
+    version = ForeignKeyField(
+        Version,
+        field="id",
+        column_name="version_id",
+        backref="+",
+        null=True,
+        index=True,
     )
     target = ForeignKeyField(
         SDSS5_Skies_v2,
@@ -4027,7 +4089,6 @@ class CatalogToSDSS5_Skies_v2(CatalogdbModel):
 
 class CatalogToSDSS_DR16_QSO(CatalogdbModel):
     healpix_29 = BigIntegerField(null=True)
-    version = TextField(null=True, index=True)
     distance = DoubleField(null=True)
     best = BooleanField(null=True)
     added_by_phase = SmallIntegerField(null=True)
@@ -4039,6 +4100,14 @@ class CatalogToSDSS_DR16_QSO(CatalogdbModel):
         column_name="catalogid",
         backref="+",
         null=True,
+    )
+    version = ForeignKeyField(
+        Version,
+        field="id",
+        column_name="version_id",
+        backref="+",
+        null=True,
+        index=True,
     )
     target = ForeignKeyField(
         SDSS_DR16_QSO,
@@ -4055,7 +4124,6 @@ class CatalogToSDSS_DR16_QSO(CatalogdbModel):
 
 class CatalogToSDSS_DR20_QSO_Prop_v6_2_1(CatalogdbModel):
     healpix_29 = BigIntegerField(null=True)
-    version = TextField(null=True, index=True)
     distance = DoubleField(null=True)
     best = BooleanField(null=True)
     added_by_phase = SmallIntegerField(null=True)
@@ -4067,6 +4135,14 @@ class CatalogToSDSS_DR20_QSO_Prop_v6_2_1(CatalogdbModel):
         column_name="catalogid",
         backref="+",
         null=True,
+    )
+    version = ForeignKeyField(
+        Version,
+        field="id",
+        column_name="version_id",
+        backref="+",
+        null=True,
+        index=True,
     )
     target = ForeignKeyField(
         SDSS_DR20_QSO_Prop_v6_2_1,
@@ -4083,7 +4159,6 @@ class CatalogToSDSS_DR20_QSO_Prop_v6_2_1(CatalogdbModel):
 
 class CatalogToTwoMassPSC(CatalogdbModel):
     healpix_29 = BigIntegerField(null=True)
-    version = TextField(null=True, index=True)
     distance = DoubleField(null=True)
     best = BooleanField(null=True)
     added_by_phase = SmallIntegerField(null=True)
@@ -4095,6 +4170,14 @@ class CatalogToTwoMassPSC(CatalogdbModel):
         column_name="catalogid",
         backref="+",
         null=True,
+    )
+    version = ForeignKeyField(
+        Version,
+        field="id",
+        column_name="version_id",
+        backref="+",
+        null=True,
+        index=True,
     )
     target = ForeignKeyField(
         TwoMassPSC,
@@ -4111,7 +4194,6 @@ class CatalogToTwoMassPSC(CatalogdbModel):
 
 class CatalogToTycho2(CatalogdbModel):
     healpix_29 = BigIntegerField(null=True)
-    version = TextField(null=True, index=True)
     distance = DoubleField(null=True)
     best = BooleanField(null=True)
     added_by_phase = SmallIntegerField(null=True)
@@ -4123,6 +4205,14 @@ class CatalogToTycho2(CatalogdbModel):
         column_name="catalogid",
         backref="+",
         null=True,
+    )
+    version = ForeignKeyField(
+        Version,
+        field="id",
+        column_name="version_id",
+        backref="+",
+        null=True,
+        index=True,
     )
     target = ForeignKeyField(
         Tycho2,

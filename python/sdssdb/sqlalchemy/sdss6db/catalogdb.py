@@ -9,17 +9,18 @@
 from __future__ import annotations
 
 from datetime import datetime
+
 from typing import Optional
 
 from sqlalchemy import (
     ARRAY,
+    REAL,
     BigInteger,
     Boolean,
     DateTime,
     Double,
     ForeignKey,
     Integer,
-    REAL,
     SmallInteger,
     Text,
 )
@@ -3610,6 +3611,14 @@ class HIC_v1(Base):
     unwise: Mapped[Optional["unWISE"]] = relationship("unWISE")
 
 
+class Version(Base):
+    __tablename__ = "version"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    plan: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
+    tag: Mapped[str] = mapped_column(Text, nullable=False)
+
+
 class Catalog(Base):
     __tablename__ = "catalog"
 
@@ -3623,36 +3632,57 @@ class Catalog(Base):
     parallax: Mapped[Optional[float]] = mapped_column(REAL)
     added_by: Mapped[Optional[str]] = mapped_column(Text, index=True)
     added_on: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
-    version: Mapped[Optional[str]] = mapped_column(Text, index=True)
+    version_id: Mapped[Optional[int]] = mapped_column(
+        Integer,
+        ForeignKey("catalogdb.version.id"),
+        index=True,
+    )
+
+    version: Mapped[Optional["Version"]] = relationship("Version")
 
 
 class CatalogToAllWise(Base):
     __tablename__ = "catalog_to_allwise"
 
-    # The table has no primary key. The ORM uses (catalogid, cntr, version) as primary key.
+    # The table has no primary key. The ORM uses (catalogid, cntr, version_id) as primary key.
     catalogid: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("catalogdb.catalog.catalogid"), primary_key=True, index=True
+        BigInteger,
+        ForeignKey("catalogdb.catalog.catalogid"),
+        primary_key=True,
+        index=True,
     )
     cntr: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("catalogdb.allwise.cntr"), primary_key=True, index=True
+        BigInteger,
+        ForeignKey("catalogdb.allwise.cntr"),
+        primary_key=True,
+        index=True,
     )
     healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger)
-    version: Mapped[str] = mapped_column(Text, primary_key=True, index=True)
+    version_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("catalogdb.version.id"),
+        primary_key=True,
+        index=True,
+    )
     distance: Mapped[Optional[float]] = mapped_column(Double)
     best: Mapped[Optional[bool]] = mapped_column(Boolean)
     added_by_phase: Mapped[Optional[int]] = mapped_column(SmallInteger)
     added_on: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
 
     catalog: Mapped["Catalog"] = relationship("Catalog")
+    version: Mapped["Version"] = relationship("Version")
     target: Mapped["AllWise"] = relationship("AllWise")
 
 
 class CatalogToDue_Rhythm_Superset(Base):
     __tablename__ = "catalog_to_due_rhythm_superset"
 
-    # The table has no primary key. The ORM uses (catalogid, catalogid_v1, version) as primary key.
+    # The table has no primary key. The ORM uses (catalogid, catalogid_v1, version_id) as primary key.
     catalogid: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("catalogdb.catalog.catalogid"), primary_key=True, index=True
+        BigInteger,
+        ForeignKey("catalogdb.catalog.catalogid"),
+        primary_key=True,
+        index=True,
     )
     catalogid_v1: Mapped[int] = mapped_column(
         BigInteger,
@@ -3661,22 +3691,31 @@ class CatalogToDue_Rhythm_Superset(Base):
         index=True,
     )
     healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger)
-    version: Mapped[str] = mapped_column(Text, primary_key=True, index=True)
+    version_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("catalogdb.version.id"),
+        primary_key=True,
+        index=True,
+    )
     distance: Mapped[Optional[float]] = mapped_column(Double)
     best: Mapped[Optional[bool]] = mapped_column(Boolean)
     added_by_phase: Mapped[Optional[int]] = mapped_column(SmallInteger)
     added_on: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
 
     catalog: Mapped["Catalog"] = relationship("Catalog")
+    version: Mapped["Version"] = relationship("Version")
     target: Mapped["DueRhythmSuperset"] = relationship("DueRhythmSuperset")
 
 
 class CatalogToeRASSC3_Main_LS10_Public_27jul2026(Base):
     __tablename__ = "catalog_to_erassc3_main_ls10_public_27jul2026"
 
-    # The table has no primary key. The ORM uses (catalogid, ero_ls10_fullid, version) as primary key.
+    # The table has no primary key. The ORM uses (catalogid, ero_ls10_fullid, version_id) as primary key.
     catalogid: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("catalogdb.catalog.catalogid"), primary_key=True, index=True
+        BigInteger,
+        ForeignKey("catalogdb.catalog.catalogid"),
+        primary_key=True,
+        index=True,
     )
     ero_ls10_fullid: Mapped[str] = mapped_column(
         Text,
@@ -3685,13 +3724,19 @@ class CatalogToeRASSC3_Main_LS10_Public_27jul2026(Base):
         index=True,
     )
     healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger)
-    version: Mapped[str] = mapped_column(Text, primary_key=True, index=True)
+    version_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("catalogdb.version.id"),
+        primary_key=True,
+        index=True,
+    )
     distance: Mapped[Optional[float]] = mapped_column(Double)
     best: Mapped[Optional[bool]] = mapped_column(Boolean)
     added_by_phase: Mapped[Optional[int]] = mapped_column(SmallInteger)
     added_on: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
 
     catalog: Mapped["Catalog"] = relationship("Catalog")
+    version: Mapped["Version"] = relationship("Version")
     target: Mapped["eRASSC3_Main_LS10_Public_27jul2026"] = relationship(
         "eRASSC3_Main_LS10_Public_27jul2026"
     )
@@ -3700,93 +3745,144 @@ class CatalogToeRASSC3_Main_LS10_Public_27jul2026(Base):
 class CatalogToGaia_DR3(Base):
     __tablename__ = "catalog_to_gaia_dr3_source"
 
-    # The table has no primary key. The ORM uses (catalogid, source_id, version) as primary key.
+    # The table has no primary key. The ORM uses (catalogid, source_id, version_id) as primary key.
     catalogid: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("catalogdb.catalog.catalogid"), primary_key=True, index=True
+        BigInteger,
+        ForeignKey("catalogdb.catalog.catalogid"),
+        primary_key=True,
+        index=True,
     )
     source_id: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("catalogdb.gaia_dr3_source.source_id"), primary_key=True, index=True
+        BigInteger,
+        ForeignKey("catalogdb.gaia_dr3_source.source_id"),
+        primary_key=True,
+        index=True,
     )
     healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger)
-    version: Mapped[str] = mapped_column(Text, primary_key=True, index=True)
+    version_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("catalogdb.version.id"),
+        primary_key=True,
+        index=True,
+    )
     distance: Mapped[Optional[float]] = mapped_column(Double)
     best: Mapped[Optional[bool]] = mapped_column(Boolean)
     added_by_phase: Mapped[Optional[int]] = mapped_column(SmallInteger)
     added_on: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
 
     catalog: Mapped["Catalog"] = relationship("Catalog")
+    version: Mapped["Version"] = relationship("Version")
     target: Mapped["Gaia_DR3"] = relationship("Gaia_DR3")
 
 
 class CatalogToHIC_v1(Base):
     __tablename__ = "catalog_to_hic_v1"
 
-    # The table has no primary key. The ORM uses (catalogid, hge_id, version) as primary key.
+    # The table has no primary key. The ORM uses (catalogid, hge_id, version_id) as primary key.
     catalogid: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("catalogdb.catalog.catalogid"), primary_key=True, index=True
+        BigInteger,
+        ForeignKey("catalogdb.catalog.catalogid"),
+        primary_key=True,
+        index=True,
     )
     hge_id: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("catalogdb.hic_v1.hge_id"), primary_key=True, index=True
+        BigInteger,
+        ForeignKey("catalogdb.hic_v1.hge_id"),
+        primary_key=True,
+        index=True,
     )
     healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger)
-    version: Mapped[str] = mapped_column(Text, primary_key=True, index=True)
+    version_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("catalogdb.version.id"),
+        primary_key=True,
+        index=True,
+    )
     distance: Mapped[Optional[float]] = mapped_column(Double)
     best: Mapped[Optional[bool]] = mapped_column(Boolean)
     added_by_phase: Mapped[Optional[int]] = mapped_column(SmallInteger)
     added_on: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
 
     catalog: Mapped["Catalog"] = relationship("Catalog")
+    version: Mapped["Version"] = relationship("Version")
     target: Mapped["HIC_v1"] = relationship("HIC_v1")
 
 
 class CatalogToSDSS5_Skies_v2(Base):
     __tablename__ = "catalog_to_sdss5_skies_v2"
 
-    # The table has no primary key. The ORM uses (catalogid, pix_32768, version) as primary key.
+    # The table has no primary key. The ORM uses (catalogid, pix_32768, version_id) as primary key.
     catalogid: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("catalogdb.catalog.catalogid"), primary_key=True, index=True
+        BigInteger,
+        ForeignKey("catalogdb.catalog.catalogid"),
+        primary_key=True,
+        index=True,
     )
     pix_32768: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("catalogdb.sdss5_skies_v2.pix_32768"), primary_key=True, index=True
+        BigInteger,
+        ForeignKey("catalogdb.sdss5_skies_v2.pix_32768"),
+        primary_key=True,
+        index=True,
     )
     healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger)
-    version: Mapped[str] = mapped_column(Text, primary_key=True, index=True)
+    version_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("catalogdb.version.id"),
+        primary_key=True,
+        index=True,
+    )
     distance: Mapped[Optional[float]] = mapped_column(Double)
     best: Mapped[Optional[bool]] = mapped_column(Boolean)
     added_by_phase: Mapped[Optional[int]] = mapped_column(SmallInteger)
     added_on: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
 
     catalog: Mapped["Catalog"] = relationship("Catalog")
+    version: Mapped["Version"] = relationship("Version")
     target: Mapped["SDSS5_Skies_v2"] = relationship("SDSS5_Skies_v2")
 
 
 class CatalogToSDSS_DR16_QSO(Base):
     __tablename__ = "catalog_to_sdss_dr16_qso"
 
-    # The table has no primary key. The ORM uses (catalogid, id, version) as primary key.
+    # The table has no primary key. The ORM uses (catalogid, id, version_id) as primary key.
     catalogid: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("catalogdb.catalog.catalogid"), primary_key=True, index=True
+        BigInteger,
+        ForeignKey("catalogdb.catalog.catalogid"),
+        primary_key=True,
+        index=True,
     )
     id: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("catalogdb.sdss_dr16_qso.id"), primary_key=True, index=True
+        BigInteger,
+        ForeignKey("catalogdb.sdss_dr16_qso.id"),
+        primary_key=True,
+        index=True,
     )
     healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger)
-    version: Mapped[str] = mapped_column(Text, primary_key=True, index=True)
+    version_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("catalogdb.version.id"),
+        primary_key=True,
+        index=True,
+    )
     distance: Mapped[Optional[float]] = mapped_column(Double)
     best: Mapped[Optional[bool]] = mapped_column(Boolean)
     added_by_phase: Mapped[Optional[int]] = mapped_column(SmallInteger)
     added_on: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
 
     catalog: Mapped["Catalog"] = relationship("Catalog")
+    version: Mapped["Version"] = relationship("Version")
     target: Mapped["SDSS_DR16_QSO"] = relationship("SDSS_DR16_QSO")
 
 
 class CatalogToSDSS_DR20_QSO_Prop_v6_2_1(Base):
     __tablename__ = "catalog_to_sdss_dr20_qso_prop_v6_2_1"
 
-    # The table has no primary key. The ORM uses (catalogid, id, version) as primary key.
+    # The table has no primary key. The ORM uses (catalogid, id, version_id) as primary key.
     catalogid: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("catalogdb.catalog.catalogid"), primary_key=True, index=True
+        BigInteger,
+        ForeignKey("catalogdb.catalog.catalogid"),
+        primary_key=True,
+        index=True,
     )
     id: Mapped[int] = mapped_column(
         BigInteger,
@@ -3795,55 +3891,85 @@ class CatalogToSDSS_DR20_QSO_Prop_v6_2_1(Base):
         index=True,
     )
     healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger)
-    version: Mapped[str] = mapped_column(Text, primary_key=True, index=True)
+    version_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("catalogdb.version.id"),
+        primary_key=True,
+        index=True,
+    )
     distance: Mapped[Optional[float]] = mapped_column(Double)
     best: Mapped[Optional[bool]] = mapped_column(Boolean)
     added_by_phase: Mapped[Optional[int]] = mapped_column(SmallInteger)
     added_on: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
 
     catalog: Mapped["Catalog"] = relationship("Catalog")
+    version: Mapped["Version"] = relationship("Version")
     target: Mapped["SDSS_DR20_QSO_Prop_v6_2_1"] = relationship("SDSS_DR20_QSO_Prop_v6_2_1")
 
 
 class CatalogToTwoMassPSC(Base):
     __tablename__ = "catalog_to_twomass_psc"
 
-    # The table has no primary key. The ORM uses (catalogid, pts_key, version) as primary key.
+    # The table has no primary key. The ORM uses (catalogid, pts_key, version_id) as primary key.
     catalogid: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("catalogdb.catalog.catalogid"), primary_key=True, index=True
+        BigInteger,
+        ForeignKey("catalogdb.catalog.catalogid"),
+        primary_key=True,
+        index=True,
     )
     pts_key: Mapped[int] = mapped_column(
-        Integer, ForeignKey("catalogdb.twomass_psc.pts_key"), primary_key=True, index=True
+        Integer,
+        ForeignKey("catalogdb.twomass_psc.pts_key"),
+        primary_key=True,
+        index=True,
     )
     healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger)
-    version: Mapped[str] = mapped_column(Text, primary_key=True, index=True)
+    version_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("catalogdb.version.id"),
+        primary_key=True,
+        index=True,
+    )
     distance: Mapped[Optional[float]] = mapped_column(Double)
     best: Mapped[Optional[bool]] = mapped_column(Boolean)
     added_by_phase: Mapped[Optional[int]] = mapped_column(SmallInteger)
     added_on: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
 
     catalog: Mapped["Catalog"] = relationship("Catalog")
+    version: Mapped["Version"] = relationship("Version")
     target: Mapped["TwoMassPSC"] = relationship("TwoMassPSC")
 
 
 class CatalogToTycho2(Base):
     __tablename__ = "catalog_to_tycho2"
 
-    # The table has no primary key. The ORM uses (catalogid, tycid, version) as primary key.
+    # The table has no primary key. The ORM uses (catalogid, tycid, version_id) as primary key.
     catalogid: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("catalogdb.catalog.catalogid"), primary_key=True, index=True
+        BigInteger,
+        ForeignKey("catalogdb.catalog.catalogid"),
+        primary_key=True,
+        index=True,
     )
     tycid: Mapped[int] = mapped_column(
-        Integer, ForeignKey("catalogdb.tycho2.tycid"), primary_key=True, index=True
+        Integer,
+        ForeignKey("catalogdb.tycho2.tycid"),
+        primary_key=True,
+        index=True,
     )
     healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger)
-    version: Mapped[str] = mapped_column(Text, primary_key=True, index=True)
+    version_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("catalogdb.version.id"),
+        primary_key=True,
+        index=True,
+    )
     distance: Mapped[Optional[float]] = mapped_column(Double)
     best: Mapped[Optional[bool]] = mapped_column(Boolean)
     added_by_phase: Mapped[Optional[int]] = mapped_column(SmallInteger)
     added_on: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
 
     catalog: Mapped["Catalog"] = relationship("Catalog")
+    version: Mapped["Version"] = relationship("Version")
     target: Mapped["Tycho2"] = relationship("Tycho2")
 
 
