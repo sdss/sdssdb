@@ -10,6 +10,7 @@ from peewee import (
     AutoField,
     BigIntegerField,
     BooleanField,
+    DateTimeField,
     DoubleField,
     FloatField,
     ForeignKeyField,
@@ -385,7 +386,6 @@ class AllWise(CatalogdbModel):
     w4gmag = DoubleField(null=True)
     w4gerr = DoubleField(null=True)
     w4gflg = IntegerField(null=True)
-    tmass_key = IntegerField(null=True)
     r_2mass = DoubleField(null=True)
     pa_2mass = DoubleField(null=True)
     n_2mass = IntegerField(null=True)
@@ -410,6 +410,7 @@ class AllWise(CatalogdbModel):
         field="pts_key",
         column_name="tmass_key",
         backref="+",
+        null=True,
     )
 
     class Meta:
@@ -638,8 +639,6 @@ class Gaia_DR3(CatalogdbModel):
 
 
 class Gaia_dr3_allwise_best_neighbour(CatalogdbModel):
-    source_id = BigIntegerField(primary_key=True)
-    original_ext_source_id = TextField(null=True, index=True)
     angular_distance = FloatField(null=True)
     xm_flag = SmallIntegerField(null=True, index=True)
     allwise_oid = BigIntegerField(null=True, index=True)
@@ -651,12 +650,15 @@ class Gaia_dr3_allwise_best_neighbour(CatalogdbModel):
         field="source_id",
         column_name="source_id",
         backref="+",
+        primary_key=True,
     )
     allwise = ForeignKeyField(
         AllWise,
         field="designation",
         column_name="original_ext_source_id",
         backref="+",
+        index=True,
+        null=True,
     )
 
     class Meta:
@@ -664,8 +666,6 @@ class Gaia_dr3_allwise_best_neighbour(CatalogdbModel):
 
 
 class Gaia_dr3_allwise_neighbourhood(CatalogdbModel):
-    source_id = BigIntegerField(null=True, index=True)
-    original_ext_source_id = TextField(null=True, index=True)
     angular_distance = FloatField(null=True, index=True)
     score = DoubleField(null=True, index=True)
     xm_flag = SmallIntegerField(null=True, index=True)
@@ -677,12 +677,16 @@ class Gaia_dr3_allwise_neighbourhood(CatalogdbModel):
         field="source_id",
         column_name="source_id",
         backref="+",
+        index=True,
+        null=True,
     )
     allwise = ForeignKeyField(
         AllWise,
         field="designation",
         column_name="original_ext_source_id",
         backref="+",
+        index=True,
+        null=True,
     )
 
     class Meta:
@@ -690,8 +694,6 @@ class Gaia_dr3_allwise_neighbourhood(CatalogdbModel):
 
 
 class Gaia_dr3_tmass_psc_xsc_best_neighbour(CatalogdbModel):
-    source_id = BigIntegerField(primary_key=True)
-    original_ext_source_id = TextField(null=True, index=True)
     angular_distance = FloatField(null=True)
     xm_flag = SmallIntegerField(null=True, index=True)
     clean_tmass_psc_xsc_oid = BigIntegerField(null=True, index=True)
@@ -703,12 +705,15 @@ class Gaia_dr3_tmass_psc_xsc_best_neighbour(CatalogdbModel):
         field="source_id",
         column_name="source_id",
         backref="+",
+        primary_key=True,
     )
     twomass_psc = ForeignKeyField(
         TwoMassPSC,
         field="designation",
         column_name="original_ext_source_id",
         backref="+",
+        index=True,
+        null=True,
     )
 
     class Meta:
@@ -716,8 +721,6 @@ class Gaia_dr3_tmass_psc_xsc_best_neighbour(CatalogdbModel):
 
 
 class Gaia_dr3_tmass_psc_xsc_neighbourhood(CatalogdbModel):
-    source_id = BigIntegerField(null=True, index=True)
-    original_ext_source_id = TextField(null=True, index=True)
     angular_distance = FloatField(null=True, index=True)
     score = DoubleField(null=True, index=True)
     xm_flag = SmallIntegerField(null=True, index=True)
@@ -729,12 +732,16 @@ class Gaia_dr3_tmass_psc_xsc_neighbourhood(CatalogdbModel):
         field="source_id",
         column_name="source_id",
         backref="+",
+        index=True,
+        null=True,
     )
     twomass_psc = ForeignKeyField(
         TwoMassPSC,
         field="designation",
         column_name="original_ext_source_id",
         backref="+",
+        index=True,
+        null=True,
     )
 
     class Meta:
@@ -742,7 +749,6 @@ class Gaia_dr3_tmass_psc_xsc_neighbourhood(CatalogdbModel):
 
 
 class Gaia_dr3_tycho2tdsc_merge_best_neighbour(CatalogdbModel):
-    source_id = BigIntegerField(null=True, index=True)
     original_ext_source_id = TextField(null=True, index=True)
     angular_distance = FloatField(null=True)
     xm_flag = SmallIntegerField(null=True, index=True)
@@ -755,6 +761,8 @@ class Gaia_dr3_tycho2tdsc_merge_best_neighbour(CatalogdbModel):
         field="source_id",
         column_name="source_id",
         backref="+",
+        index=True,
+        null=True,
     )
 
     class Meta:
@@ -762,7 +770,6 @@ class Gaia_dr3_tycho2tdsc_merge_best_neighbour(CatalogdbModel):
 
 
 class Gaia_dr3_tycho2tdsc_merge_neighbourhood(CatalogdbModel):
-    source_id = BigIntegerField(null=True, index=True)
     original_ext_source_id = TextField(null=True, index=True)
     angular_distance = FloatField(null=True, index=True)
     score = DoubleField(null=True, index=True)
@@ -775,6 +782,8 @@ class Gaia_dr3_tycho2tdsc_merge_neighbourhood(CatalogdbModel):
         field="source_id",
         column_name="source_id",
         backref="+",
+        index=True,
+        null=True,
     )
 
     class Meta:
@@ -797,7 +806,6 @@ class Gaia_dr3_total_galactic_extinction_map_opt(CatalogdbModel):
 
 class Gaia_dr3_vari_summary(CatalogdbModel):
     solution_id = BigIntegerField(null=True)
-    source_id = BigIntegerField(primary_key=True)
     num_selected_g_fov = SmallIntegerField(null=True)
     mean_obs_time_g_fov = DoubleField(null=True)
     time_duration_g_fov = FloatField(null=True)
@@ -870,6 +878,7 @@ class Gaia_dr3_vari_summary(CatalogdbModel):
         field="source_id",
         column_name="source_id",
         backref="+",
+        primary_key=True,
     )
 
     class Meta:
@@ -877,7 +886,6 @@ class Gaia_dr3_vari_summary(CatalogdbModel):
 
 
 class Gaia_dr3_xp_params(CatalogdbModel):
-    source_id = BigIntegerField(null=True)
     ra = DoubleField(null=True)
     dec = DoubleField(null=True)
     teff = FloatField(null=True, index=True)
@@ -906,6 +914,7 @@ class Gaia_dr3_xp_params(CatalogdbModel):
         field="source_id",
         column_name="source_id",
         backref="+",
+        null=True,
     )
 
     class Meta:
@@ -914,7 +923,6 @@ class Gaia_dr3_xp_params(CatalogdbModel):
 
 
 class Gaia_dr3_xp_sampled_mean_spectrum(CatalogdbModel):
-    source_id = BigIntegerField(primary_key=True)
     solution_id = BigIntegerField(null=True)
     ra = DoubleField(null=True)
     dec = DoubleField(null=True)
@@ -930,6 +938,7 @@ class Gaia_dr3_xp_sampled_mean_spectrum(CatalogdbModel):
         field="source_id",
         column_name="source_id",
         backref="+",
+        primary_key=True,
     )
 
     class Meta:
@@ -937,7 +946,6 @@ class Gaia_dr3_xp_sampled_mean_spectrum(CatalogdbModel):
 
 
 class Gaia_dr3_xp_summary(CatalogdbModel):
-    source_id = BigIntegerField(primary_key=True)
     solution_id = BigIntegerField(null=True)
     bp_n_relevant_bases = SmallIntegerField(null=True)
     bp_relative_shrinking = FloatField(null=True)
@@ -963,6 +971,7 @@ class Gaia_dr3_xp_summary(CatalogdbModel):
         field="source_id",
         column_name="source_id",
         backref="+",
+        primary_key=True,
     )
 
     class Meta:
@@ -1009,7 +1018,6 @@ class Tycho2(CatalogdbModel):
     mflag = TextField(null=True)
     designation = TextField(null=True, index=True)
     tycid = IntegerField(primary_key=True)
-    designation2 = TextField(null=True)
     obs_epoch = DoubleField(null=True)
     healpix_29 = BigIntegerField(null=True, index=True)
     hats_norder = SmallIntegerField(null=True, index=True)
@@ -1021,6 +1029,7 @@ class Tycho2(CatalogdbModel):
         field="original_ext_source_id",
         column_name="designation2",
         backref="+",
+        null=True,
     )
 
     class Meta:
@@ -1031,7 +1040,6 @@ class Gaia_unWISE_AGN(CatalogdbModel):
     ra = DoubleField(null=True)
     dec = DoubleField(null=True)
     gaia_sourceid = BigIntegerField(primary_key=True)
-    unwise_objid = TextField(null=True, index=True)
     plx = DoubleField(null=True)
     plx_err = DoubleField(null=True)
     pmra = DoubleField(null=True)
@@ -1071,6 +1079,8 @@ class Gaia_unWISE_AGN(CatalogdbModel):
         field="unwise_objid",
         column_name="unwise_objid",
         backref="+",
+        index=True,
+        null=True,
     )
 
     class Meta:
@@ -1078,8 +1088,6 @@ class Gaia_unWISE_AGN(CatalogdbModel):
 
 
 class Quaia_G20_0(CatalogdbModel):
-    source_id = BigIntegerField(primary_key=True)
-    unwise_objid = TextField(null=True, index=True)
     redshift_quaia = DoubleField(null=True)
     redshift_quaia_err = DoubleField(null=True)
     ra = DoubleField(null=True)
@@ -1102,12 +1110,15 @@ class Quaia_G20_0(CatalogdbModel):
         field="source_id",
         column_name="source_id",
         backref="+",
+        primary_key=True,
     )
     unwise = ForeignKeyField(
         unWISE,
         field="unwise_objid",
         column_name="unwise_objid",
         backref="+",
+        index=True,
+        null=True,
     )
 
     class Meta:
@@ -1115,8 +1126,6 @@ class Quaia_G20_0(CatalogdbModel):
 
 
 class Quaia_G20_5(CatalogdbModel):
-    source_id = BigIntegerField(primary_key=True)
-    unwise_objid = TextField(null=True, index=True)
     redshift_quaia = DoubleField(null=True)
     redshift_quaia_err = DoubleField(null=True)
     ra = DoubleField(null=True)
@@ -1139,12 +1148,15 @@ class Quaia_G20_5(CatalogdbModel):
         field="source_id",
         column_name="source_id",
         backref="+",
+        primary_key=True,
     )
     unwise = ForeignKeyField(
         unWISE,
         field="unwise_objid",
         column_name="unwise_objid",
         backref="+",
+        index=True,
+        null=True,
     )
 
     class Meta:
@@ -1152,7 +1164,6 @@ class Quaia_G20_5(CatalogdbModel):
 
 
 class Sagitta_EDR3(CatalogdbModel):
-    source_id = BigIntegerField(primary_key=True)
     ra = DoubleField(null=True)
     dec = DoubleField(null=True)
     l = DoubleField(null=True)
@@ -1173,6 +1184,7 @@ class Sagitta_EDR3(CatalogdbModel):
         field="source_id",
         column_name="source_id",
         backref="+",
+        primary_key=True,
     )
 
     class Meta:
@@ -1180,7 +1192,6 @@ class Sagitta_EDR3(CatalogdbModel):
 
 
 class YSO_Kounkel_2020(CatalogdbModel):
-    source_id = BigIntegerField(primary_key=True)
     twomass = TextField(null=True)
     ra = DoubleField(null=True)
     dec = DoubleField(null=True)
@@ -1204,6 +1215,7 @@ class YSO_Kounkel_2020(CatalogdbModel):
         field="source_id",
         column_name="source_id",
         backref="+",
+        primary_key=True,
     )
 
     class Meta:
@@ -1214,7 +1226,6 @@ class GLIMPSE(CatalogdbModel):
     glimpse_id = BigIntegerField(primary_key=True)
     designation = TextField(null=True, index=True)
     tmass_designation = TextField(null=True, index=True)
-    tmass_cntr = IntegerField(null=True, index=True)
     l = DoubleField(null=True)
     b = DoubleField(null=True)
     dl = DoubleField(null=True)
@@ -1301,6 +1312,8 @@ class GLIMPSE(CatalogdbModel):
         field="pts_key",
         column_name="tmass_cntr",
         backref="+",
+        index=True,
+        null=True,
     )
 
     class Meta:
@@ -1390,13 +1403,14 @@ class GLIMPSE_Proper(CatalogdbModel):
     hats_norder = SmallIntegerField(null=True)
     hats_dir = BigIntegerField(null=True)
     hats_npix = BigIntegerField(null=True)
-    tmass_cntr_sdss = BigIntegerField(null=True, index=True)
 
     twomass = ForeignKeyField(
         TwoMassPSC,
         field="pts_key",
         column_name="tmass_cntr_sdss",
         backref="+",
+        index=True,
+        null=True,
     )
 
     class Meta:
@@ -1486,13 +1500,14 @@ class APOGLIMPSE(CatalogdbModel):
     hats_norder = SmallIntegerField(null=True, index=True)
     hats_dir = BigIntegerField(null=True, index=True)
     hats_npix = BigIntegerField(null=True, index=True)
-    tmass_cntr_sdss = BigIntegerField(null=True, index=True)
 
     twomass = ForeignKeyField(
         TwoMassPSC,
         field="pts_key",
         column_name="tmass_cntr_sdss",
         backref="+",
+        index=True,
+        null=True,
     )
 
     class Meta:
@@ -1582,13 +1597,14 @@ class DeepGLIMPSE(CatalogdbModel):
     hats_norder = SmallIntegerField(null=True, index=True)
     hats_dir = BigIntegerField(null=True, index=True)
     hats_npix = BigIntegerField(null=True, index=True)
-    tmass_cntr_sdss = BigIntegerField(null=True, index=True)
 
     twomass = ForeignKeyField(
         TwoMassPSC,
         field="pts_key",
         column_name="tmass_cntr_sdss",
         backref="+",
+        index=True,
+        null=True,
     )
 
     class Meta:
@@ -1743,7 +1759,6 @@ class HIC_v0(CatalogdbModel):
     glimpse_mag36err = FloatField(null=True)
     glimpse_mag45 = FloatField(null=True)
     glimpse_mag45err = FloatField(null=True)
-    unwise_objid = TextField(null=True, index=True)
     unwise_primary_status = BigIntegerField(null=True)
     unwise_flux_w1 = FloatField(null=True)
     unwise_dflux_w1 = FloatField(null=True)
@@ -1778,6 +1793,8 @@ class HIC_v0(CatalogdbModel):
         field="unwise_objid",
         column_name="unwise_objid",
         backref="+",
+        index=True,
+        null=True,
     )
 
     class Meta:
@@ -2300,7 +2317,6 @@ class AS5_ASAS_SN(CatalogdbModel):
     period = DoubleField(null=True)
     epochhjd = DoubleField(null=True)
     lksl_statistic = FloatField(null=True)
-    gaia_dr3_source_id = BigIntegerField(null=True, index=True)
     parallax = FloatField(null=True)
     parallax_error = FloatField(null=True)
     pmra = FloatField(null=True)
@@ -2330,6 +2346,8 @@ class AS5_ASAS_SN(CatalogdbModel):
         field="source_id",
         column_name="gaia_dr3_source_id",
         backref="+",
+        index=True,
+        null=True,
     )
 
     class Meta:
@@ -2349,7 +2367,6 @@ class AS5_Catalina(CatalogdbModel):
     other = BooleanField(null=True)
     class_ = TextField(column_name="class", null=True)
     rot = BooleanField(null=True)
-    source_id = BigIntegerField(null=True, index=True)
     gmag = FloatField(null=True)
     e_gmag = FloatField(null=True)
     bpmag = FloatField(null=True)
@@ -2373,6 +2390,8 @@ class AS5_Catalina(CatalogdbModel):
         field="source_id",
         column_name="source_id",
         backref="+",
+        index=True,
+        null=True,
     )
 
     class Meta:
@@ -2393,7 +2412,6 @@ class AS5_HamStar_eRASS1(CatalogdbModel):
     ob_star = BooleanField(null=True)
     flag_opt = BooleanField(null=True)
     nway_diffctp = BooleanField(null=True)
-    source_id = BigIntegerField(null=True, index=True)
     ra = DoubleField(null=True)
     dec = DoubleField(null=True)
     phot_g_mean_mag = FloatField(null=True)
@@ -2412,6 +2430,8 @@ class AS5_HamStar_eRASS1(CatalogdbModel):
         field="source_id",
         column_name="source_id",
         backref="+",
+        index=True,
+        null=True,
     )
 
     class Meta:
@@ -2430,7 +2450,6 @@ class AS5_MOCA(CatalogdbModel):
     bpmag = DoubleField(null=True)
     parallax_mas = DoubleField(null=True)
     prot_days = DoubleField(null=True)
-    gaiadr3_source_id = BigIntegerField(null=True, index=True)
     twomass_id = TextField(null=True, index=True)
     j_m = FloatField(null=True)
     h_m = FloatField(null=True)
@@ -2445,6 +2464,8 @@ class AS5_MOCA(CatalogdbModel):
         field="source_id",
         column_name="gaiadr3_source_id",
         backref="+",
+        index=True,
+        null=True,
     )
 
     class Meta:
@@ -2473,7 +2494,6 @@ class AS5_TESS_EBs(CatalogdbModel):
 class AS5_TESS_Rot(CatalogdbModel):
     tic_id = IntegerField(primary_key=True)
     dr2_source_id = BigIntegerField(null=True)
-    dr3_source_id = BigIntegerField(null=True, index=True)
     ra = DoubleField(null=True)
     dec = DoubleField(null=True)
     parallax = DoubleField(null=True)
@@ -2520,6 +2540,8 @@ class AS5_TESS_Rot(CatalogdbModel):
         field="source_id",
         column_name="dr3_source_id",
         backref="+",
+        index=True,
+        null=True,
     )
 
     class Meta:
@@ -2542,7 +2564,6 @@ class AS5_VVV_RR_Lyr(CatalogdbModel):
     flag = TextField(null=True)
     raj2000 = DoubleField(null=True)
     dej2000 = DoubleField(null=True)
-    source_id = BigIntegerField(null=True, index=True)
     plx = DoubleField(null=True)
     gmag = FloatField(null=True)
     e_gmag = FloatField(null=True)
@@ -2560,6 +2581,8 @@ class AS5_VVV_RR_Lyr(CatalogdbModel):
         field="source_id",
         column_name="source_id",
         backref="+",
+        index=True,
+        null=True,
     )
 
     class Meta:
@@ -2571,7 +2594,6 @@ class AS5_YSO_SDSS(CatalogdbModel):
     ra = DoubleField(null=True)
     dec = DoubleField(null=True)
     prob = DoubleField(null=True)
-    source_id = BigIntegerField(null=True, index=True)
     gmag = FloatField(null=True)
     e_gmag = FloatField(null=True)
     bpmag = FloatField(null=True)
@@ -2595,6 +2617,8 @@ class AS5_YSO_SDSS(CatalogdbModel):
         field="source_id",
         column_name="source_id",
         backref="+",
+        index=True,
+        null=True,
     )
 
     class Meta:
@@ -2611,7 +2635,6 @@ class AS5_YSO_Spitzer(CatalogdbModel):
     mag_8_0 = DoubleField(null=True)
     mag_24 = DoubleField(null=True)
     spitzer_source = TextField(null=True)
-    source_id = BigIntegerField(null=True, index=True)
     gmag = FloatField(null=True)
     e_gmag = FloatField(null=True)
     bpmag = FloatField(null=True)
@@ -2635,6 +2658,8 @@ class AS5_YSO_Spitzer(CatalogdbModel):
         field="source_id",
         column_name="source_id",
         backref="+",
+        index=True,
+        null=True,
     )
 
     class Meta:
@@ -2666,7 +2691,6 @@ class BHM_Spiders_AGN_Superset(CatalogdbModel):
     ls_id = BigIntegerField(null=True)
     ps1_dr2_objid = BigIntegerField(null=True)
     gaia_dr2_source_id = BigIntegerField(null=True, index=True)
-    unwise_dr1_objid = TextField(null=True, index=True)
     des_dr1_coadd_object_id = BigIntegerField(null=True)
     sdss_dr16_objid = BigIntegerField(null=True)
     opt_ra = DoubleField(null=True)
@@ -2692,6 +2716,8 @@ class BHM_Spiders_AGN_Superset(CatalogdbModel):
         field="unwise_objid",
         column_name="unwise_dr1_objid",
         backref="+",
+        index=True,
+        null=True,
     )
 
     class Meta:
@@ -2785,7 +2811,6 @@ class eRASSC3_Main_GDR3_Public_27jul2026(CatalogdbModel):
     nway_compur8 = DoubleField(null=True)
     nway_threshold8 = DoubleField(null=True)
     gdr3_designation = TextField(null=True)
-    gdr3_source_id = BigIntegerField(null=True, index=True)
     gdr3_ref_epoch = DoubleField(null=True)
     gdr3_ra_error = FloatField(null=True)
     gdr3_dec_error = FloatField(null=True)
@@ -2823,6 +2848,8 @@ class eRASSC3_Main_GDR3_Public_27jul2026(CatalogdbModel):
         field="source_id",
         column_name="gdr3_source_id",
         backref="+",
+        index=True,
+        null=True,
     )
 
     class Meta:
@@ -3405,7 +3432,6 @@ class SDSS_DR17_APOGEE_Allstarmerge(CatalogdbModel):
     starflags = TextField(null=True)
     aspcapflags = TextField(null=True)
     member = TextField(null=True)
-    gaia_source_id = BigIntegerField(null=True, index=True)
     dist = FloatField(null=True)
     dist_err = FloatField(null=True)
     dist_src = TextField(null=True)
@@ -3426,6 +3452,8 @@ class SDSS_DR17_APOGEE_Allstarmerge(CatalogdbModel):
         field="source_id",
         column_name="gaia_source_id",
         backref="+",
+        index=True,
+        null=True,
     )
 
     class Meta:
@@ -3559,8 +3587,6 @@ class SDSS_DR20_QSO_Prop_v6_2_1(CatalogdbModel):
     loglledd_ratio = DoubleField(null=True)
     loglledd_ratio_err = DoubleField(null=True)
     sdss_id = BigIntegerField(null=True, index=True)
-    gaia_dr3_source_id = BigIntegerField(null=True, index=True)
-    twomass_pts_key = IntegerField(null=True, index=True)
     healpix_29 = BigIntegerField(null=True, index=True)
     hats_norder = SmallIntegerField(null=True, index=True)
     hats_dir = BigIntegerField(null=True, index=True)
@@ -3571,12 +3597,16 @@ class SDSS_DR20_QSO_Prop_v6_2_1(CatalogdbModel):
         field="source_id",
         column_name="gaia_dr3_source_id",
         backref="+",
+        index=True,
+        null=True,
     )
     twomass_psc = ForeignKeyField(
         TwoMassPSC,
         field="pts_key",
         column_name="twomass_pts_key",
         backref="+",
+        index=True,
+        null=True,
     )
 
     class Meta:
@@ -3590,17 +3620,11 @@ class SDSS_ID_To_Catalog(CatalogdbModel):
     version_id = IntegerField(null=True)
     lead = TextField(null=True)
     allstar_dr17_synspec_rev1__apstar_id = TextField(null=True)
-    allwise__cntr = BigIntegerField(null=True)
-    apoglimpse__designation = TextField(null=True)
     bhm_rm_v0__pk = BigIntegerField(null=True)
     bhm_rm_v0_2__pk = BigIntegerField(null=True)
     catwise__source_id = TextField(null=True)
     catwise2020__source_id = TextField(null=True)
-    deep_glimpse__designation = TextField(null=True)
     gaia_dr2_source__source_id = BigIntegerField(null=True)
-    gaia_dr3_source__source_id = BigIntegerField(null=True)
-    glimpse__pk = BigIntegerField(null=True)
-    glimpse_proper__designation = TextField(null=True)
     guvcat__objid = BigIntegerField(null=True)
     legacy_survey_dr10__ls_id = BigIntegerField(null=True)
     legacy_survey_dr8__ls_id = BigIntegerField(null=True)
@@ -3617,71 +3641,497 @@ class SDSS_ID_To_Catalog(CatalogdbModel):
     skymapper_dr2__object_id = BigIntegerField(null=True)
     supercosmos__objid = BigIntegerField(null=True)
     tic_v8__id = BigIntegerField(null=True)
-    twomass_psc__pts_key = IntegerField(null=True)
-    tycho2__designation = TextField(null=True)
-    unwise__unwise_objid = TextField(null=True)
-    virac2__sourceid = BigIntegerField(null=True)
 
     allwise = ForeignKeyField(
         AllWise,
         field="cntr",
         column_name="allwise__cntr",
         backref="+",
+        null=True,
     )
     apoglimpse = ForeignKeyField(
         APOGLIMPSE,
         field="designation",
         column_name="apoglimpse__designation",
         backref="+",
+        null=True,
     )
     deep_glimpse = ForeignKeyField(
         DeepGLIMPSE,
         field="designation",
         column_name="deep_glimpse__designation",
         backref="+",
+        null=True,
     )
     gaia_dr3_source = ForeignKeyField(
         Gaia_DR3,
         field="source_id",
         column_name="gaia_dr3_source__source_id",
         backref="+",
+        null=True,
     )
     glimpse = ForeignKeyField(
         GLIMPSE,
         field="glimpse_id",
         column_name="glimpse__pk",
         backref="+",
+        null=True,
     )
     glimpse_proper = ForeignKeyField(
         GLIMPSE_Proper,
         field="designation",
         column_name="glimpse_proper__designation",
         backref="+",
+        null=True,
     )
     twomass_psc = ForeignKeyField(
         TwoMassPSC,
         field="pts_key",
         column_name="twomass_psc__pts_key",
         backref="+",
+        null=True,
     )
     tycho2 = ForeignKeyField(
         Tycho2,
         field="designation",
         column_name="tycho2__designation",
         backref="+",
+        null=True,
     )
     unwise = ForeignKeyField(
         unWISE,
         field="unwise_objid",
         column_name="unwise__unwise_objid",
         backref="+",
+        null=True,
     )
     virac2 = ForeignKeyField(
         VIRAC2,
         field="sourceid",
         column_name="virac2__sourceid",
         backref="+",
+        null=True,
     )
 
     class Meta:
         table_name = "sdss_id_to_catalog"
+
+
+class DueRhythmSuperset(CatalogdbModel):
+    ra = DoubleField(null=True)
+    dec = DoubleField(null=True)
+    sdss_id = BigIntegerField(null=True, index=True)
+    catalogid_v1 = BigIntegerField(primary_key=True)
+    type = TextField(null=True)
+    epoch = FloatField(null=True)
+    mag_g = FloatField(null=True)
+    mag_r = FloatField(null=True)
+    mag_i = FloatField(null=True)
+    mag_z = FloatField(null=True)
+    mag_gaia_bp = FloatField(null=True)
+    mag_gaia_g = FloatField(null=True)
+    mag_gaia_rp = FloatField(null=True)
+    mag_j = FloatField(null=True)
+    mag_h = FloatField(null=True)
+    mag_k = FloatField(null=True)
+    optical_prov = TextField(null=True)
+    healpix_29 = BigIntegerField(null=True, index=True)
+    hats_norder = SmallIntegerField(null=True, index=True)
+    hats_dir = BigIntegerField(null=True, index=True)
+    hats_npix = BigIntegerField(null=True, index=True)
+
+    gaia_dr3 = ForeignKeyField(
+        Gaia_DR3,
+        field="source_id",
+        column_name="gaia_dr3_source_id",
+        backref="+",
+        index=True,
+        null=True,
+    )
+
+    class Meta:
+        table_name = "due_rhythm_superset"
+
+
+class HIC_v1(CatalogdbModel):
+    hge_id = BigIntegerField(primary_key=True)
+    healpix_8 = BigIntegerField(null=True, index=True)
+    origin = TextField(null=True)
+    link_class = TextField(null=True)
+    tmass_id = TextField(null=True, index=True)
+    detected_by = TextField(null=True)
+    virac2_id = BigIntegerField(null=True)
+    vvvx_id = BigIntegerField(null=True)
+    gps_id = BigIntegerField(null=True)
+    vhs_id = BigIntegerField(null=True)
+    ra = DoubleField(null=True)
+    dec = DoubleField(null=True)
+    epoch = DoubleField(null=True)
+    pos_src = TextField(null=True)
+    j = DoubleField(null=True)
+    h = DoubleField(null=True, index=True)
+    ks = DoubleField(null=True)
+    ej = DoubleField(null=True)
+    eh = DoubleField(null=True)
+    eks = DoubleField(null=True)
+    phot_src = TextField(null=True)
+    tm_j = DoubleField(null=True)
+    tm_h = DoubleField(null=True)
+    tm_ks = DoubleField(null=True)
+    n_components = BigIntegerField(null=True)
+    companion_frac = DoubleField(null=True)
+    inside_2mass_psf = BooleanField(null=True)
+    in_halo = BooleanField(null=True)
+    flag_shadowed = BooleanField(null=True)
+    flag_halo = BooleanField(null=True)
+    flag_suspicious = BooleanField(null=True)
+    virac2_uwe = DoubleField(null=True)
+    virac2_h_n_det = SmallIntegerField(null=True)
+    virac2_h_n_obs = SmallIntegerField(null=True)
+    tmass_ph_qual = TextField(null=True)
+    tmass_cc_flg = TextField(null=True)
+    tmass_rd_flg = TextField(null=True)
+    glimpse_designation = TextField(null=True, index=True)
+    glimpse_mag36 = FloatField(null=True)
+    glimpse_mag36err = FloatField(null=True)
+    glimpse_mag45 = FloatField(null=True)
+    glimpse_mag45err = FloatField(null=True)
+    unwise_primary_status = BigIntegerField(null=True)
+    unwise_flux_w1 = FloatField(null=True)
+    unwise_dflux_w1 = FloatField(null=True)
+    unwise_flux_w2 = FloatField(null=True)
+    unwise_dflux_w2 = FloatField(null=True)
+    unwise_fracflux_w1 = FloatField(null=True)
+    unwise_fracflux_w2 = FloatField(null=True)
+    unwise_qf_w1 = FloatField(null=True)
+    unwise_qf_w2 = FloatField(null=True)
+    unwise_rchi2_w1 = FloatField(null=True)
+    unwise_rchi2_w2 = FloatField(null=True)
+    unwise_flags_unwise_w2 = FloatField(null=True)
+    unwise_flags_info_w2 = FloatField(null=True)
+    unwise_w1mag = FloatField(null=True)
+    unwise_w1err = FloatField(null=True)
+    unwise_w2mag = FloatField(null=True)
+    unwise_w2err = FloatField(null=True)
+    mircatalog = TextField(null=True)
+    glimpse_sep = FloatField(null=True)
+    glimpse_n_nir = IntegerField(null=True)
+    glimpse_ks_share = FloatField(null=True)
+    glimpse_is_brightest = BooleanField(null=True)
+    unwise_sep = FloatField(null=True)
+    unwise_n_nir = IntegerField(null=True)
+    unwise_ks_share = FloatField(null=True)
+    unwise_is_brightest = BooleanField(null=True)
+    healpix_29 = BigIntegerField(null=True, index=True)
+    hats_norder = SmallIntegerField(null=True, index=True)
+    hats_dir = BigIntegerField(null=True, index=True)
+    hats_npix = BigIntegerField(null=True, index=True)
+
+    unwise = ForeignKeyField(
+        unWISE,
+        field="unwise_objid",
+        column_name="unwise_objid",
+        backref="+",
+        index=True,
+        null=True,
+    )
+
+    class Meta:
+        table_name = "hic_v1"
+
+
+class Catalog(CatalogdbModel):
+    catalogid = BigIntegerField(primary_key=True)
+    healpix_29 = BigIntegerField(null=True, index=True)
+    ra = DoubleField(null=True)
+    dec = DoubleField(null=True)
+    pmra = FloatField(null=True)
+    pmdec = FloatField(null=True)
+    epoch = FloatField(null=True)
+    parallax = FloatField(null=True)
+    added_by = TextField(null=True, index=True)
+    added_on = DateTimeField(null=True)
+    version = TextField(null=True, index=True)
+
+    class Meta:
+        table_name = "catalog"
+
+
+class CatalogToAllWise(CatalogdbModel):
+    healpix_29 = BigIntegerField(null=True)
+    version = TextField(null=True, index=True)
+    distance = DoubleField(null=True)
+    best = BooleanField(null=True)
+    added_by_phase = SmallIntegerField(null=True)
+    added_on = DateTimeField(null=True)
+
+    catalog = ForeignKeyField(
+        Catalog,
+        field="catalogid",
+        column_name="catalogid",
+        backref="+",
+        null=True,
+    )
+    target = ForeignKeyField(
+        AllWise,
+        field="cntr",
+        column_name="cntr",
+        backref="+",
+        null=True,
+        index=True,
+    )
+
+    class Meta:
+        table_name = "catalog_to_allwise"
+
+
+class CatalogToDue_Rhythm_Superset(CatalogdbModel):
+    healpix_29 = BigIntegerField(null=True)
+    version = TextField(null=True, index=True)
+    distance = DoubleField(null=True)
+    best = BooleanField(null=True)
+    added_by_phase = SmallIntegerField(null=True)
+    added_on = DateTimeField(null=True)
+
+    catalog = ForeignKeyField(
+        Catalog,
+        field="catalogid",
+        column_name="catalogid",
+        backref="+",
+        null=True,
+    )
+    target = ForeignKeyField(
+        DueRhythmSuperset,
+        field="catalogid_v1",
+        column_name="catalogid_v1",
+        backref="+",
+        null=True,
+        index=True,
+    )
+
+    class Meta:
+        table_name = "catalog_to_due_rhythm_superset"
+
+
+class CatalogToeRASSC3_Main_LS10_Public_27jul2026(CatalogdbModel):
+    healpix_29 = BigIntegerField(null=True)
+    version = TextField(null=True, index=True)
+    distance = DoubleField(null=True)
+    best = BooleanField(null=True)
+    added_by_phase = SmallIntegerField(null=True)
+    added_on = DateTimeField(null=True)
+
+    catalog = ForeignKeyField(
+        Catalog,
+        field="catalogid",
+        column_name="catalogid",
+        backref="+",
+        null=True,
+    )
+    target = ForeignKeyField(
+        eRASSC3_Main_LS10_Public_27jul2026,
+        field="ero_ls10_fullid",
+        column_name="ero_ls10_fullid",
+        backref="+",
+        null=True,
+        index=True,
+    )
+
+    class Meta:
+        table_name = "catalog_to_erassc3_main_ls10_public_27jul2026"
+
+
+class CatalogToGaia_DR3(CatalogdbModel):
+    healpix_29 = BigIntegerField(null=True)
+    version = TextField(null=True, index=True)
+    distance = DoubleField(null=True)
+    best = BooleanField(null=True)
+    added_by_phase = SmallIntegerField(null=True)
+    added_on = DateTimeField(null=True)
+
+    catalog = ForeignKeyField(
+        Catalog,
+        field="catalogid",
+        column_name="catalogid",
+        backref="+",
+        null=True,
+    )
+    target = ForeignKeyField(
+        Gaia_DR3,
+        field="source_id",
+        column_name="source_id",
+        backref="+",
+        null=True,
+        index=True,
+    )
+
+    class Meta:
+        table_name = "catalog_to_gaia_dr3_source"
+
+
+class CatalogToHIC_v1(CatalogdbModel):
+    healpix_29 = BigIntegerField(null=True)
+    version = TextField(null=True, index=True)
+    distance = DoubleField(null=True)
+    best = BooleanField(null=True)
+    added_by_phase = SmallIntegerField(null=True)
+    added_on = DateTimeField(null=True)
+
+    catalog = ForeignKeyField(
+        Catalog,
+        field="catalogid",
+        column_name="catalogid",
+        backref="+",
+        null=True,
+    )
+    target = ForeignKeyField(
+        HIC_v1,
+        field="hge_id",
+        column_name="hge_id",
+        backref="+",
+        null=True,
+        index=True,
+    )
+
+    class Meta:
+        table_name = "catalog_to_hic_v1"
+
+
+class CatalogToSDSS5_Skies_v2(CatalogdbModel):
+    healpix_29 = BigIntegerField(null=True)
+    version = TextField(null=True, index=True)
+    distance = DoubleField(null=True)
+    best = BooleanField(null=True)
+    added_by_phase = SmallIntegerField(null=True)
+    added_on = DateTimeField(null=True)
+
+    catalog = ForeignKeyField(
+        Catalog,
+        field="catalogid",
+        column_name="catalogid",
+        backref="+",
+        null=True,
+    )
+    target = ForeignKeyField(
+        SDSS5_Skies_v2,
+        field="pix_32768",
+        column_name="pix_32768",
+        backref="+",
+        null=True,
+        index=True,
+    )
+
+    class Meta:
+        table_name = "catalog_to_sdss5_skies_v2"
+
+
+class CatalogToSDSS_DR16_QSO(CatalogdbModel):
+    healpix_29 = BigIntegerField(null=True)
+    version = TextField(null=True, index=True)
+    distance = DoubleField(null=True)
+    best = BooleanField(null=True)
+    added_by_phase = SmallIntegerField(null=True)
+    added_on = DateTimeField(null=True)
+
+    catalog = ForeignKeyField(
+        Catalog,
+        field="catalogid",
+        column_name="catalogid",
+        backref="+",
+        null=True,
+    )
+    target = ForeignKeyField(
+        SDSS_DR16_QSO,
+        field="id",
+        column_name="id",
+        backref="+",
+        null=True,
+        index=True,
+    )
+
+    class Meta:
+        table_name = "catalog_to_sdss_dr16_qso"
+
+
+class CatalogToSDSS_DR20_QSO_Prop_v6_2_1(CatalogdbModel):
+    healpix_29 = BigIntegerField(null=True)
+    version = TextField(null=True, index=True)
+    distance = DoubleField(null=True)
+    best = BooleanField(null=True)
+    added_by_phase = SmallIntegerField(null=True)
+    added_on = DateTimeField(null=True)
+
+    catalog = ForeignKeyField(
+        Catalog,
+        field="catalogid",
+        column_name="catalogid",
+        backref="+",
+        null=True,
+    )
+    target = ForeignKeyField(
+        SDSS_DR20_QSO_Prop_v6_2_1,
+        field="id",
+        column_name="id",
+        backref="+",
+        null=True,
+        index=True,
+    )
+
+    class Meta:
+        table_name = "catalog_to_sdss_dr20_qso_prop_v6_2_1"
+
+
+class CatalogToTwoMassPSC(CatalogdbModel):
+    healpix_29 = BigIntegerField(null=True)
+    version = TextField(null=True, index=True)
+    distance = DoubleField(null=True)
+    best = BooleanField(null=True)
+    added_by_phase = SmallIntegerField(null=True)
+    added_on = DateTimeField(null=True)
+
+    catalog = ForeignKeyField(
+        Catalog,
+        field="catalogid",
+        column_name="catalogid",
+        backref="+",
+        null=True,
+    )
+    target = ForeignKeyField(
+        TwoMassPSC,
+        field="pts_key",
+        column_name="pts_key",
+        backref="+",
+        null=True,
+        index=True,
+    )
+
+    class Meta:
+        table_name = "catalog_to_twomass_psc"
+
+
+class CatalogToTycho2(CatalogdbModel):
+    healpix_29 = BigIntegerField(null=True)
+    version = TextField(null=True, index=True)
+    distance = DoubleField(null=True)
+    best = BooleanField(null=True)
+    added_by_phase = SmallIntegerField(null=True)
+    added_on = DateTimeField(null=True)
+
+    catalog = ForeignKeyField(
+        Catalog,
+        field="catalogid",
+        column_name="catalogid",
+        backref="+",
+        null=True,
+    )
+    target = ForeignKeyField(
+        Tycho2,
+        field="tycid",
+        column_name="tycid",
+        backref="+",
+        null=True,
+        index=True,
+    )
+
+    class Meta:
+        table_name = "catalog_to_tycho2"
