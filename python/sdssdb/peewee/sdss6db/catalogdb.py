@@ -3845,6 +3845,7 @@ class Version(CatalogdbModel):
 
     id = AutoField()
     plan = TextField(null=False)
+    run_id = IntegerField(null=False)
     tag = TextField(null=False)
 
     class Meta:
