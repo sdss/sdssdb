@@ -15,7 +15,7 @@
 from peewee import (
     AutoField,
     BigAutoField,
-    BigIntegerField,
+    # BigIntegerField,
     BooleanField,
     DateTimeField,
     # DeferredThroughModel,
@@ -32,13 +32,16 @@ from peewee import (
 
 from .. import BaseModel
 from . import database
-from .targetdb import Instrument, Cadence, Carton, Observatory, Field
+from .targetdb import (
+    Instrument, Cadence, Carton,
+    Observatory, Field, CartonToTarget
+)
 
 
 class TriggerdbBase(BaseModel):
     class Meta:
         # schema = "triggerdb"
-        schema = "sandbox"
+        schema = "sandbox"   # change back after debug phase
         database = database
         use_reflection = False
 
@@ -171,7 +174,7 @@ class TriggerTarget(TriggerdbBase):
         table_name = "trigger_target"
 
 
-class TriggerCartonToTarget(TriggerdbBase):
+class TriggerMeta(TriggerdbBase):
     pk = BigAutoField()
     triggertarget = ForeignKeyField(
         TriggerTarget,
@@ -179,7 +182,7 @@ class TriggerCartonToTarget(TriggerdbBase):
         field="trigger_id",
         null=True,
         index=True,
-        backref="trigger_carton_to_targets",
+        backref="trigger_metas",
     )
     lambda_eff = FloatField(null=True)
     instrument = ForeignKeyField(
@@ -188,7 +191,7 @@ class TriggerCartonToTarget(TriggerdbBase):
         field="pk",
         null=True,
         index=True,
-        backref="trigger_carton_to_targets",
+        backref="trigger_metas",
     )
     delta_ra = DoubleField(null=True)
     delta_dec = DoubleField(null=True)
@@ -203,7 +206,7 @@ class TriggerCartonToTarget(TriggerdbBase):
         field="pk",
         null=True,
         index=True,
-        backref="trigger_carton_to_targets",
+        backref="trigger_metas",
         on_delete="CASCADE",
         on_update="CASCADE",
     )
@@ -213,29 +216,10 @@ class TriggerCartonToTarget(TriggerdbBase):
         field="pk",
         null=True,
         index=True,
-        backref="trigger_carton_to_targets",
+        backref="trigger_metas",
     )
-    active = BooleanField(null=False)
-    active_from = DateTimeField(null=True)
-    active_until = DateTimeField(null=True)
-    added_on = DateTimeField(null=True)
 
-    class Meta:
-        table_name = "trigger_carton_to_target"
-
-
-class TriggerMagnitude(TriggerdbBase):
-    pk = BigAutoField()
-    trigger_carton_to_target = ForeignKeyField(
-        TriggerCartonToTarget,
-        column_name="trigger_carton_to_target_pk",
-        field="pk",
-        null=True,
-        index=True,
-        backref="trigger_magnitudes",
-        on_delete="CASCADE",
-        on_update="CASCADE",
-    )
+    # columns from magnitude
     g = FloatField(null=True, index=True)
     r = FloatField(null=True, index=True)
     i = FloatField(null=True, index=True)
@@ -248,19 +232,52 @@ class TriggerMagnitude(TriggerdbBase):
     gaia_rp = FloatField(null=True)
     optical_prov = TextField(null=True)
 
+    active = BooleanField(null=False)
+    active_from = DateTimeField(null=True)
+    active_until = DateTimeField(null=True)
+    added_on = DateTimeField(null=True)
+
     class Meta:
-        table_name = "trigger_magnitude"
+        table_name = "trigger_meta"
 
 
-class TriggerC2tToSelectorTarget(TriggerdbBase):
+# class TriggerMagnitude(TriggerdbBase):
+#     pk = BigAutoField()
+#     trigger_meta = ForeignKeyField(
+#         TriggerMeta,
+#         column_name="trigger_meta_pk",
+#         field="pk",
+#         null=True,
+#         index=True,
+#         backref="trigger_magnitudes",
+#         on_delete="CASCADE",
+#         on_update="CASCADE",
+#     )
+#     g = FloatField(null=True, index=True)
+#     r = FloatField(null=True, index=True)
+#     i = FloatField(null=True, index=True)
+#     z = FloatField(null=True)
+#     j = FloatField(null=True)
+#     h = FloatField(null=True, index=True)
+#     k = FloatField(null=True)
+#     gaia_g = FloatField(null=True, index=True)
+#     gaia_bp = FloatField(null=True)
+#     gaia_rp = FloatField(null=True)
+#     optical_prov = TextField(null=True)
+#
+#     class Meta:
+#         table_name = "trigger_magnitude"
+
+
+class TriggerMetaToSelectorTarget(TriggerdbBase):
     pk = BigAutoField()
-    trigger_c2t = ForeignKeyField(
-        TriggerCartonToTarget,
-        column_name="trigger_carton_to_target_pk",
+    trigger_meta = ForeignKeyField(
+        TriggerMeta,
+        column_name="trigger_meta_pk",
         field="pk",
         null=True,
         index=True,
-        backref="trigger_c2t_to_selector_targets",
+        backref="trigger_meta_to_selector_targets",
     )
     selector_target = ForeignKeyField(
         SelectorTarget,
@@ -268,11 +285,11 @@ class TriggerC2tToSelectorTarget(TriggerdbBase):
         field="pk",
         null=True,
         index=True,
-        backref="trigger_c2t_to_selector_targets",
+        backref="trigger_meta_to_selector_targets",
     )
 
     class Meta:
-        table_name = "trigger_c2t_to_selector_target"
+        table_name = "trigger_meta_to_selector_target"
 
 
 class TriggerField(TriggerdbBase):
@@ -326,3 +343,26 @@ class TriggerFieldToTargetField(TriggerdbBase):
         backref="target_fields",
     )
     added_on = DateTimeField(null=True)
+
+
+class C2tToTriggerMeta(TriggerdbBase):
+    pk = BigAutoField()
+    carton_to_target = ForeignKeyField(
+        CartonToTarget,
+        column_name="carton_to_target_pk",
+        field="pk",
+        null=True,
+        index=True,
+        backref="c2t_to_trigger_metas",
+    )
+    trigger_meta = ForeignKeyField(
+        TriggerMeta,
+        column_name="trigger_meta_pk",
+        field="pk",
+        null=True,
+        index=True,
+        backref="c2t_to_trigger_metas",
+    )
+
+    class Meta:
+        table_name = "c2t_to_trigger_meta"
