@@ -172,7 +172,7 @@ CREATE TABLE sandbox.trigger_target (
 
 CREATE TABLE sandbox.trigger_meta (
     pk BIGSERIAL PRIMARY KEY NOT NULL,
-    trigger_id BIGINT,
+    trigger_id BIGINT NOT NULL,
     lambda_eff REAL,
     instrument_pk INTEGER,
     delta_ra DOUBLE PRECISION,
