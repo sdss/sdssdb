@@ -157,7 +157,6 @@ contains magnitude information.
 CREATE TABLE sandbox.trigger_target (
     trigger_id BIGSERIAL PRIMARY KEY,
     -- catalogid BIGINT,
-    fiber_type TEXT,
     ra DOUBLE PRECISION,
     dec DOUBLE PRECISION,
     pmra REAL,
