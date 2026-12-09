@@ -3616,6 +3616,7 @@ class Version(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     plan: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
+    run_id: Mapped[int] = mapped_column(Integer, nullable=False)
     tag: Mapped[str] = mapped_column(Text, nullable=False)
 
 
