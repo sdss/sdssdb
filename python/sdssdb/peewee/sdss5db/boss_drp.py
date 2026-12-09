@@ -303,6 +303,7 @@ class BossSpectrum(BossBase):
     xcsao_efeh = FloatField(null=True)
     too = BooleanField(null=True)
     too_id = BigIntegerField(null=True)
+    flag_bad_trace_tab = BooleanField(null=False)
     created = DateTimeField(null=True)
     modified = DateTimeField(constraints=[SQL("DEFAULT now()")], null=True)
 
