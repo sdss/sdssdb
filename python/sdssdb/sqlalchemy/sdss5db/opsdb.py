@@ -310,6 +310,14 @@ class Quicklook(Base):
     snr_predict = Column(Float)
     logsnr_hmag_coef_all = Column(ARRAY(Float()))
     zeropt = Column(Float)
+    snr_predict_phys = Column(Float)
+    snr_standard_phys = Column(Float)
+    logsnr_hmag_coef_phys = Column(ARRAY(Float()))
+    snrhmag_logs0 = Column(Float)
+    snrhmag_ht = Column(Float)
+    snrhmag_status = Column(Text)
+    hmag_min = Column(Float)
+    hmag_max = Column(Float)
 
     exposure = relationship("Exposure")
 
@@ -341,6 +349,13 @@ class Quickred(Base):
     logsnr_hmag_coef_all = Column(ARRAY(Float()))
     zeropt = Column(Float)
     dither_named = Column(Text)
+    snr_standard_phys = Column(Float)
+    logsnr_hmag_coef_phys = Column(ARRAY(Float()))
+    snrhmag_logs0 = Column(Float)
+    snrhmag_ht = Column(Float)
+    snrhmag_status = Column(Text)
+    hmag_min = Column(Float)
+    hmag_max = Column(Float)
 
     exposure = relationship("Exposure")
 

@@ -10,6 +10,7 @@ This document records the main changes to the `sdssdb` code.
 * Peewee models for the Astra 1.0 schema (IPL-5).
 * Schema for the `opsdb` DR21 load table.
 * Peewee model for the `sdss5db` `catalogdb.mv_apogee_id_to_sdss_id` table.
+* Added physical S/N-vs-H fit columns (`snr_standard_phys`, `logsnr_hmag_coef_phys`, `snrhmag_logs0`, `snrhmag_ht`, `snrhmag_status`, `hmag_min`, `hmag_max`; `snr_predict_phys` in `quicklook`) to `opsdb.quicklook` and `opsdb.quickred`.
 
 
 ## 1.1.3 (2026-10-15)
