@@ -368,6 +368,7 @@ class CartonToSdssID(TargetdbBase):
 
 
 class SimRun(TargetdbBase):
+    pk = IntegerField()
     mjd = FloatField()
     catalogid = ForeignKeyField(
         column_name="catalogid", field="catalogid", model=catalogdb.Catalog, null=False
@@ -378,6 +379,21 @@ class SimRun(TargetdbBase):
 
     class Meta:
         table_name = "sim_run"
+
+
+class SimRunWeather(TargetdbBase):
+    pk = IntegerField()
+    mjd = FloatField()
+    catalogid = ForeignKeyField(
+        column_name="catalogid", field="catalogid", model=catalogdb.Catalog, null=False
+    )
+    default_lambda_eff = FloatField()
+    observatory = TextField()
+    iter = IntegerField()
+    done = IntegerField()
+
+    class Meta:
+        table_name = "sim_run_weather"
 
 
 class SimRunToSdssID(TargetdbBase):
@@ -395,6 +411,21 @@ class SimRunToSdssID(TargetdbBase):
     class Meta:
         table_name = "sim_run_to_sdssid"
 
+class SimRunToSdssIDWeather(TargetdbBase):
+    mjd = FloatField()
+    catalogid = ForeignKeyField(
+        column_name="catalogid", field="catalogid", model=catalogdb.Catalog, null=False
+    )
+    default_lambda_eff = FloatField()
+    observatory = TextField()
+    done = IntegerField()
+    iter = IntegerField()
+    sdss_id = ForeignKeyField(
+        column_name="sdss_id", field="sdss_id", model=catalogdb.SDSS_ID_flat, null=False
+    )
+
+    class Meta:
+        table_name = "sim_run_to_sdssid_weather"
 
 class RsFinishedTargets(TargetdbBase):
     pk = AutoField()
