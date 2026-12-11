@@ -1128,6 +1128,15 @@
     {
       "schema": "boss_drp",
       "table_name": "boss_spectrum",
+      "column_name": "flag_bad_trace_tab",
+      "display_name": "Flag of Bad Trace Table",
+      "sql_type": "BOOLEAN",
+      "description": "Flag of Bad Trace Table resulting in merging 2 different targets in red+blue",
+      "unit": "None"
+    },
+    {
+      "schema": "boss_drp",
+      "table_name": "boss_spectrum",
       "column_name": "created",
       "display_name": "created",
       "sql_type": "timestamp",

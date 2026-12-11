@@ -269,8 +269,9 @@ CREATE TABLE boss_drp.boss_spectrum (
     xcsao_elogg real,
     xcsao_feh real,
     xcsao_efeh real,
-    too BOOLEARN,
+    too BOOLEAN,
     too_id bigint,
+    flag_bad_trace_tab BOOLEAN
     --- elodie_filename VARCHAR,
     --- elodie_object VARCHAR,
     --- elodie_sptype VARCHAR,

@@ -8,6 +8,7 @@ This document records the main changes to the `sdssdb` code.
 
 * Support for the `sdss6db` database. Added schemas for `catalogdb` (moved from `as5db`) and `targetdb`, with permission grants, and Peewee and SQLAlchemy models for both schemas, including the `catalog` and `catalog_to_*` tables.
 * Peewee models for the Astra 1.0 schema (IPL-5).
+* Peewee models for the Astra 1.0.1 schema (`astra_101`), adding `flag_bad_trace_tab` to `boss_visit_spectrum` and `boss_rest_frame_visit_spectrum`, and `result_flags` to `line_forest`.
 * Schema for the `opsdb` DR21 load table.
 * Peewee model for the `sdss5db` `catalogdb.mv_apogee_id_to_sdss_id` table.
 
