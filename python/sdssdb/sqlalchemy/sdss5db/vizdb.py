@@ -175,6 +175,7 @@ class AllSpec(Base):
     astra_versions: Mapped[Optional[list[str]]] = mapped_column(ARRAY(Text()))
     mangaid: Mapped[Optional[str]] = mapped_column("mangaid", Text)
     specobjid: Mapped[Optional[float]] = mapped_column("specobjid", Numeric(29))
+    flag_bad_trace_tab: Mapped[Optional[bool]] = mapped_column("flag_bad_trace_tab", Boolean)
     created: Mapped[Optional[datetime.datetime]] = mapped_column("created", DateTime)
     modified: Mapped[Optional[datetime.datetime]] = mapped_column("modified", DateTime)
 
@@ -210,6 +211,7 @@ class Multiplex(Base):
     survey: Mapped[Optional[str]] = mapped_column("survey", Text)
     cas_url: Mapped[Optional[str]] = mapped_column("cas_url", Text)
     sas_url: Mapped[Optional[str]] = mapped_column("sas_url", Text)
+    flag_bad_trace_tab: Mapped[Optional[bool]] = mapped_column("flag_bad_trace_tab", Boolean)
     created: Mapped[Optional[datetime.datetime]] = mapped_column("created", DateTime)
     modified: Mapped[Optional[datetime.datetime]] = mapped_column("modified", DateTime)
 

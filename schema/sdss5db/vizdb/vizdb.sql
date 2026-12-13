@@ -281,6 +281,7 @@ CREATE TABLE vizdb.allspec (
     mangaid TEXT,
     file_spec TEXT,
     specobjid NUMERIC(29),
+    flag_bad_trace_tab BOOLEAN DEFAULT NULL,
     created TIMESTAMP WITH TIME ZONE DEFAULT NULL,
     modified TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 
@@ -325,6 +326,7 @@ CREATE TABLE vizdb.multiplex (
     survey TEXT,
     cas_url TEXT,
     sas_url TEXT,
+    flag_bad_trace_tab BOOLEAN DEFAULT NULL,
     created TIMESTAMP WITH TIME ZONE DEFAULT NULL,
     modified TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
