@@ -3645,24 +3645,21 @@ class Catalog(Base):
 class CatalogToAllWise(Base):
     __tablename__ = "catalog_to_allwise"
 
-    # The table has no primary key. The ORM uses (catalogid, cntr, version_id) as primary key.
+    pk: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     catalogid: Mapped[int] = mapped_column(
         BigInteger,
         ForeignKey("catalogdb.catalog.catalogid"),
-        primary_key=True,
         index=True,
     )
     cntr: Mapped[int] = mapped_column(
         BigInteger,
         ForeignKey("catalogdb.allwise.cntr"),
-        primary_key=True,
         index=True,
     )
     healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger)
     version_id: Mapped[int] = mapped_column(
         Integer,
         ForeignKey("catalogdb.version.id"),
-        primary_key=True,
         index=True,
     )
     distance: Mapped[Optional[float]] = mapped_column(Double)
@@ -3678,24 +3675,21 @@ class CatalogToAllWise(Base):
 class CatalogToDue_Rhythm_Superset(Base):
     __tablename__ = "catalog_to_due_rhythm_superset"
 
-    # The table has no primary key. The ORM uses (catalogid, catalogid_v1, version_id) as primary key.
+    pk: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     catalogid: Mapped[int] = mapped_column(
         BigInteger,
         ForeignKey("catalogdb.catalog.catalogid"),
-        primary_key=True,
         index=True,
     )
     catalogid_v1: Mapped[int] = mapped_column(
         BigInteger,
         ForeignKey("catalogdb.due_rhythm_superset.catalogid_v1"),
-        primary_key=True,
         index=True,
     )
     healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger)
     version_id: Mapped[int] = mapped_column(
         Integer,
         ForeignKey("catalogdb.version.id"),
-        primary_key=True,
         index=True,
     )
     distance: Mapped[Optional[float]] = mapped_column(Double)
@@ -3711,24 +3705,21 @@ class CatalogToDue_Rhythm_Superset(Base):
 class CatalogToeRASSC3_Main_LS10_Public_27jul2026(Base):
     __tablename__ = "catalog_to_erassc3_main_ls10_public_27jul2026"
 
-    # The table has no primary key. The ORM uses (catalogid, ero_ls10_fullid, version_id) as primary key.
+    pk: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     catalogid: Mapped[int] = mapped_column(
         BigInteger,
         ForeignKey("catalogdb.catalog.catalogid"),
-        primary_key=True,
         index=True,
     )
     ero_ls10_fullid: Mapped[str] = mapped_column(
         Text,
         ForeignKey("catalogdb.erassc3_main_ls10_public_27jul2026.ero_ls10_fullid"),
-        primary_key=True,
         index=True,
     )
     healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger)
     version_id: Mapped[int] = mapped_column(
         Integer,
         ForeignKey("catalogdb.version.id"),
-        primary_key=True,
         index=True,
     )
     distance: Mapped[Optional[float]] = mapped_column(Double)
@@ -3746,24 +3737,21 @@ class CatalogToeRASSC3_Main_LS10_Public_27jul2026(Base):
 class CatalogToGaia_DR3(Base):
     __tablename__ = "catalog_to_gaia_dr3_source"
 
-    # The table has no primary key. The ORM uses (catalogid, source_id, version_id) as primary key.
+    pk: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     catalogid: Mapped[int] = mapped_column(
         BigInteger,
         ForeignKey("catalogdb.catalog.catalogid"),
-        primary_key=True,
         index=True,
     )
     source_id: Mapped[int] = mapped_column(
         BigInteger,
         ForeignKey("catalogdb.gaia_dr3_source.source_id"),
-        primary_key=True,
         index=True,
     )
     healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger)
     version_id: Mapped[int] = mapped_column(
         Integer,
         ForeignKey("catalogdb.version.id"),
-        primary_key=True,
         index=True,
     )
     distance: Mapped[Optional[float]] = mapped_column(Double)
@@ -3779,24 +3767,21 @@ class CatalogToGaia_DR3(Base):
 class CatalogToHIC_v1(Base):
     __tablename__ = "catalog_to_hic_v1"
 
-    # The table has no primary key. The ORM uses (catalogid, hge_id, version_id) as primary key.
+    pk: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     catalogid: Mapped[int] = mapped_column(
         BigInteger,
         ForeignKey("catalogdb.catalog.catalogid"),
-        primary_key=True,
         index=True,
     )
     hge_id: Mapped[int] = mapped_column(
         BigInteger,
         ForeignKey("catalogdb.hic_v1.hge_id"),
-        primary_key=True,
         index=True,
     )
     healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger)
     version_id: Mapped[int] = mapped_column(
         Integer,
         ForeignKey("catalogdb.version.id"),
-        primary_key=True,
         index=True,
     )
     distance: Mapped[Optional[float]] = mapped_column(Double)
@@ -3812,24 +3797,21 @@ class CatalogToHIC_v1(Base):
 class CatalogToSDSS5_Skies_v2(Base):
     __tablename__ = "catalog_to_sdss5_skies_v2"
 
-    # The table has no primary key. The ORM uses (catalogid, pix_32768, version_id) as primary key.
+    pk: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     catalogid: Mapped[int] = mapped_column(
         BigInteger,
         ForeignKey("catalogdb.catalog.catalogid"),
-        primary_key=True,
         index=True,
     )
     pix_32768: Mapped[int] = mapped_column(
         BigInteger,
         ForeignKey("catalogdb.sdss5_skies_v2.pix_32768"),
-        primary_key=True,
         index=True,
     )
     healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger)
     version_id: Mapped[int] = mapped_column(
         Integer,
         ForeignKey("catalogdb.version.id"),
-        primary_key=True,
         index=True,
     )
     distance: Mapped[Optional[float]] = mapped_column(Double)
@@ -3845,24 +3827,21 @@ class CatalogToSDSS5_Skies_v2(Base):
 class CatalogToSDSS_DR16_QSO(Base):
     __tablename__ = "catalog_to_sdss_dr16_qso"
 
-    # The table has no primary key. The ORM uses (catalogid, id, version_id) as primary key.
+    pk: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     catalogid: Mapped[int] = mapped_column(
         BigInteger,
         ForeignKey("catalogdb.catalog.catalogid"),
-        primary_key=True,
         index=True,
     )
     id: Mapped[int] = mapped_column(
         BigInteger,
         ForeignKey("catalogdb.sdss_dr16_qso.id"),
-        primary_key=True,
         index=True,
     )
     healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger)
     version_id: Mapped[int] = mapped_column(
         Integer,
         ForeignKey("catalogdb.version.id"),
-        primary_key=True,
         index=True,
     )
     distance: Mapped[Optional[float]] = mapped_column(Double)
@@ -3878,24 +3857,21 @@ class CatalogToSDSS_DR16_QSO(Base):
 class CatalogToSDSS_DR20_QSO_Prop_v6_2_1(Base):
     __tablename__ = "catalog_to_sdss_dr20_qso_prop_v6_2_1"
 
-    # The table has no primary key. The ORM uses (catalogid, id, version_id) as primary key.
+    pk: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     catalogid: Mapped[int] = mapped_column(
         BigInteger,
         ForeignKey("catalogdb.catalog.catalogid"),
-        primary_key=True,
         index=True,
     )
     id: Mapped[int] = mapped_column(
         BigInteger,
         ForeignKey("catalogdb.sdss_dr20_qso_prop_v6_2_1.id"),
-        primary_key=True,
         index=True,
     )
     healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger)
     version_id: Mapped[int] = mapped_column(
         Integer,
         ForeignKey("catalogdb.version.id"),
-        primary_key=True,
         index=True,
     )
     distance: Mapped[Optional[float]] = mapped_column(Double)
@@ -3911,24 +3887,21 @@ class CatalogToSDSS_DR20_QSO_Prop_v6_2_1(Base):
 class CatalogToTwoMassPSC(Base):
     __tablename__ = "catalog_to_twomass_psc"
 
-    # The table has no primary key. The ORM uses (catalogid, pts_key, version_id) as primary key.
+    pk: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     catalogid: Mapped[int] = mapped_column(
         BigInteger,
         ForeignKey("catalogdb.catalog.catalogid"),
-        primary_key=True,
         index=True,
     )
     pts_key: Mapped[int] = mapped_column(
         Integer,
         ForeignKey("catalogdb.twomass_psc.pts_key"),
-        primary_key=True,
         index=True,
     )
     healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger)
     version_id: Mapped[int] = mapped_column(
         Integer,
         ForeignKey("catalogdb.version.id"),
-        primary_key=True,
         index=True,
     )
     distance: Mapped[Optional[float]] = mapped_column(Double)
@@ -3944,24 +3917,21 @@ class CatalogToTwoMassPSC(Base):
 class CatalogToTycho2(Base):
     __tablename__ = "catalog_to_tycho2"
 
-    # The table has no primary key. The ORM uses (catalogid, tycid, version_id) as primary key.
+    pk: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     catalogid: Mapped[int] = mapped_column(
         BigInteger,
         ForeignKey("catalogdb.catalog.catalogid"),
-        primary_key=True,
         index=True,
     )
     tycid: Mapped[int] = mapped_column(
         Integer,
         ForeignKey("catalogdb.tycho2.tycid"),
-        primary_key=True,
         index=True,
     )
     healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger)
     version_id: Mapped[int] = mapped_column(
         Integer,
         ForeignKey("catalogdb.version.id"),
-        primary_key=True,
         index=True,
     )
     distance: Mapped[Optional[float]] = mapped_column(Double)

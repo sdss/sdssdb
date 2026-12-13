@@ -8,6 +8,7 @@
 
 from peewee import (
     AutoField,
+    BigAutoField,
     BigIntegerField,
     BooleanField,
     DateTimeField,
@@ -3879,6 +3880,7 @@ class Catalog(CatalogdbModel):
 
 
 class CatalogToAllWise(CatalogdbModel):
+    pk = BigAutoField(primary_key=True)
     healpix_29 = BigIntegerField(null=True)
     distance = DoubleField(null=True)
     best = BooleanField(null=True)
@@ -3914,6 +3916,7 @@ class CatalogToAllWise(CatalogdbModel):
 
 
 class CatalogToDue_Rhythm_Superset(CatalogdbModel):
+    pk = BigAutoField(primary_key=True)
     healpix_29 = BigIntegerField(null=True)
     distance = DoubleField(null=True)
     best = BooleanField(null=True)
@@ -3949,6 +3952,7 @@ class CatalogToDue_Rhythm_Superset(CatalogdbModel):
 
 
 class CatalogToeRASSC3_Main_LS10_Public_27jul2026(CatalogdbModel):
+    pk = BigAutoField(primary_key=True)
     healpix_29 = BigIntegerField(null=True)
     distance = DoubleField(null=True)
     best = BooleanField(null=True)
@@ -3984,6 +3988,7 @@ class CatalogToeRASSC3_Main_LS10_Public_27jul2026(CatalogdbModel):
 
 
 class CatalogToGaia_DR3(CatalogdbModel):
+    pk = BigAutoField(primary_key=True)
     healpix_29 = BigIntegerField(null=True)
     distance = DoubleField(null=True)
     best = BooleanField(null=True)
@@ -4019,6 +4024,7 @@ class CatalogToGaia_DR3(CatalogdbModel):
 
 
 class CatalogToHIC_v1(CatalogdbModel):
+    pk = BigAutoField(primary_key=True)
     healpix_29 = BigIntegerField(null=True)
     distance = DoubleField(null=True)
     best = BooleanField(null=True)
@@ -4054,6 +4060,7 @@ class CatalogToHIC_v1(CatalogdbModel):
 
 
 class CatalogToSDSS5_Skies_v2(CatalogdbModel):
+    pk = BigAutoField(primary_key=True)
     healpix_29 = BigIntegerField(null=True)
     distance = DoubleField(null=True)
     best = BooleanField(null=True)
@@ -4089,6 +4096,7 @@ class CatalogToSDSS5_Skies_v2(CatalogdbModel):
 
 
 class CatalogToSDSS_DR16_QSO(CatalogdbModel):
+    pk = BigAutoField(primary_key=True)
     healpix_29 = BigIntegerField(null=True)
     distance = DoubleField(null=True)
     best = BooleanField(null=True)
@@ -4124,6 +4132,7 @@ class CatalogToSDSS_DR16_QSO(CatalogdbModel):
 
 
 class CatalogToSDSS_DR20_QSO_Prop_v6_2_1(CatalogdbModel):
+    pk = BigAutoField(primary_key=True)
     healpix_29 = BigIntegerField(null=True)
     distance = DoubleField(null=True)
     best = BooleanField(null=True)
@@ -4159,6 +4168,7 @@ class CatalogToSDSS_DR20_QSO_Prop_v6_2_1(CatalogdbModel):
 
 
 class CatalogToTwoMassPSC(CatalogdbModel):
+    pk = BigAutoField(primary_key=True)
     healpix_29 = BigIntegerField(null=True)
     distance = DoubleField(null=True)
     best = BooleanField(null=True)
@@ -4194,6 +4204,7 @@ class CatalogToTwoMassPSC(CatalogdbModel):
 
 
 class CatalogToTycho2(CatalogdbModel):
+    pk = BigAutoField(primary_key=True)
     healpix_29 = BigIntegerField(null=True)
     distance = DoubleField(null=True)
     best = BooleanField(null=True)
