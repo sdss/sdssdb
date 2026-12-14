@@ -7,15 +7,13 @@ Created Nov 2026 - Tom Dwelly
 These tables support the dataflow for the SDSS-VI DUE TRIGGER project
 
 DEBUG version initially puts all of these tables in the sandbox.
-TODO replace 'sandbox.' -> 'triggerdb.'
+TODO global replace 'sandbox.' -> 'triggerdb.'
 
 */
 
+CREATE SCHEMA IF NOT EXISTS triggerdb;
 
-
--- CREATE SCHEMA IF NOT EXISTS triggerdb;
-
--- SET search_path TO triggerdb;
+SET search_path TO triggerdb;
 
 DROP TABLE IF EXISTS sandbox.selector_run CASCADE;
 DROP TABLE IF EXISTS sandbox.selector_target CASCADE;
@@ -45,7 +43,7 @@ CREATE TABLE sandbox.selector_run (
     mode TEXT,
     cmd TEXT,
     added_on TIMESTAMP (0) WITH TIME ZONE,
-    active BOOLEAN
+    active BOOLEAN,
     -- valid_from TIMESTAMP (0) WITH TIME ZONE,
     -- valid_until TIMESTAMP (0) WITH TIME ZONE
     );
@@ -74,9 +72,7 @@ CREATE TABLE sandbox.selector_target (
     );
 
 
-/*
-TBD if the db is the best location for this information
-
+/* Now deprecated
 CREATE TABLE sandbox.veto_location (
     pk SERIAL PRIMARY KEY NOT NULL,
     ra DOUBLE PRECISION,
@@ -114,12 +110,9 @@ CREATE TABLE sandbox.broom_run_to_selector_run (
     sasdir TEXT,
     meta_regexp TEXT,
     active BOOLEAN,
-    /*
-    -- details TBD
-    ranking_param0 TEXT,
-    ranking_param1 REAL,
-    ranking_param2 REAL,
-    */
+    ranking_mode TEXT,
+    selector_weight REAL,
+    class_weight REAL
     added_on TIMESTAMP (0) WITH TIME ZONE default current_timestamp
     );
 
@@ -187,9 +180,9 @@ CREATE TABLE sandbox.trigger_meta (
     r REAL,
     i REAL,
     z REAL,
-    j REAL,
+    -- j REAL,
     h REAL,
-    k REAL,
+    -- k REAL,
     gaia_g REAL,
     gaia_bp REAL,
     gaia_rp REAL,
@@ -197,28 +190,10 @@ CREATE TABLE sandbox.trigger_meta (
     observe_from_mjd REAL,
     observe_until_mjd REAL,
     active BOOLEAN,
-    active_from TIMESTAMP (0) WITH TIME ZONE,
+    active_from TIMESTAMP (0) WITH TIME ZONE default current_timestamp,
     active_until TIMESTAMP (0) WITH TIME ZONE,
     added_on TIMESTAMP (0) WITH TIME ZONE default current_timestamp
     );
-
-/* deprecated
-CREATE TABLE sandbox.trigger_magnitude (
-    pk BIGSERIAL PRIMARY KEY NOT NULL,
-    trigger_carton_to_target_pk BIGINT,
-    g REAL,
-    r REAL,
-    i REAL,
-    z REAL,
-    j REAL,
-    h REAL,
-    k REAL,
-    gaia_g REAL,
-    gaia_bp REAL,
-    gaia_rp REAL,
-    optical_prov TEXT
-    );
-*/
 
 CREATE TABLE sandbox.trigger_meta_to_selector_target (
     pk BIGSERIAL PRIMARY KEY NOT NULL,
@@ -271,6 +246,7 @@ ALTER TABLE ONLY sandbox.broom_run_to_selector_run
     FOREIGN KEY (selector_run_pk) REFERENCES sandbox.selector_run(pk)
     ON UPDATE CASCADE ON DELETE CASCADE;
 
+
 ALTER TABLE ONLY sandbox.selector_target
     ADD CONSTRAINT selector_target_selector_run_fk
     FOREIGN KEY (selector_run_pk) REFERENCES sandbox.selector_run(pk)
@@ -282,7 +258,6 @@ ALTER TABLE ONLY sandbox.trigger_meta
     FOREIGN KEY (trigger_id) REFERENCES sandbox.trigger_target(trigger_id)
     ON UPDATE CASCADE ON DELETE CASCADE;
 
-/* Defer the below until doing the real thing
 ALTER TABLE ONLY sandbox.trigger_meta
     ADD CONSTRAINT trigger_meta_carton_fk
     FOREIGN KEY (carton_pk) REFERENCES targetdb.carton(pk)
@@ -298,14 +273,6 @@ ALTER TABLE ONLY sandbox.trigger_meta
     FOREIGN KEY (cadence_pk) REFERENCES targetdb.cadence(pk)
     ON UPDATE CASCADE ON DELETE CASCADE;
 
-Defer the above until doing the real thing */
-
-/* deprecated
-ALTER TABLE ONLY sandbox.trigger_magnitude
-    ADD CONSTRAINT trigger_carton_to_target_fk
-    FOREIGN KEY (trigger_carton_to_target_pk) REFERENCES sandbox.trigger_carton_to_target(pk)
-    ON UPDATE CASCADE ON DELETE CASCADE;
-*/
 
 ALTER TABLE ONLY sandbox.trigger_meta_to_selector_target
     ADD CONSTRAINT trigger_meta_to_selector_target_trigger_meta_fk
@@ -317,13 +284,11 @@ ALTER TABLE ONLY sandbox.trigger_meta_to_selector_target
     FOREIGN KEY (selector_target_pk) REFERENCES sandbox.selector_target(pk)
     ON UPDATE CASCADE ON DELETE CASCADE;
 
-/* Defer the below until doing the real thing
 
 ALTER TABLE ONLY sandbox.c2t_to_trigger_meta
     ADD CONSTRAINT c2t_to_trigger_meta_carton_to_target_fk
     FOREIGN KEY (carton_to_target_pk) REFERENCES targetdb.carton_to_target_pk
     ON UPDATE CASCADE ON DELETE CASCADE;
-*/
 
 ALTER TABLE ONLY sandbox.c2t_to_trigger_meta
     ADD CONSTRAINT c2t_to_trigger_meta_trigger_meta_fk
@@ -333,50 +298,25 @@ ALTER TABLE ONLY sandbox.c2t_to_trigger_meta
 
 
 /*
-TODO add foriegn keys and indices for trigger field tables
+TODO add foreign keys and indices for trigger field tables
 */
 
 -- Indices
 
-CREATE INDEX CONCURRENTLY trigger_selector_target_q3c_ang2ipix_idx
-    ON sandbox.selector_target
-    USING BTREE(q3c_ang2ipix(ra, dec));
+CREATE INDEX ON sandbox.selector_target USING BTREE(q3c_ang2ipix(ra, dec));
 
-/* deprecated
-CREATE INDEX CONCURRENTLY trigger_veto_location_q3c_ang2ipix_idx
-    ON sandbox.veto_location
-    USING BTREE(q3c_ang2ipix(ra, dec));
-*/
+CREATE INDEX ON sandbox.broom_run USING BTREE(status);
+CREATE INDEX ON sandbox.broom_run USING BTREE(plan);
 
-CREATE INDEX CONCURRENTLY trigger_broom_run_status_idx
-    ON sandbox.broom_run
-    USING BTREE(status);
+CREATE INDEX ON sandbox.broom_run_to_selector_run USING BTREE(active);
 
-CREATE INDEX CONCURRENTLY trigger_broom_run_plan_idx
-    ON sandbox.broom_run
-    USING BTREE(plan);
-
-CREATE INDEX CONCURRENTLY trigger_broom_run_to_selector_run_active_idx
-    ON sandbox.broom_run_to_selector_run
-    USING BTREE(active);
-
-CREATE INDEX CONCURRENTLY trigger_selector_run_selector_idx
-    ON sandbox.selector_run
-    USING BTREE(selector);
-
-CREATE INDEX CONCURRENTLY trigger_selector_run_time_slug_idx
-    ON sandbox.selector_run
-    USING BTREE(time_slug);
-
-CREATE INDEX CONCURRENTLY trigger_selector_run_metafile_idx
-    ON sandbox.selector_run
-    USING BTREE(metafile);
-
+CREATE INDEX ON sandbox.selector_run USING BTREE(selector);
+CREATE INDEX ON sandbox.selector_run USING BTREE(time_slug);
+CREATE INDEX ON sandbox.selector_run  USING BTREE(metafile);
 
 CREATE INDEX ON sandbox.trigger_target (fiber_type);
 CREATE INDEX ON sandbox.trigger_target (q3c_ang2ipix(ra, dec));
 CREATE INDEX ON sandbox.trigger_target (added_on);
-
 
 CREATE INDEX ON sandbox.trigger_meta (instrument_pk);
 CREATE INDEX ON sandbox.trigger_meta (priority);
@@ -391,11 +331,6 @@ CREATE INDEX ON sandbox.trigger_meta (active);
 CREATE INDEX ON sandbox.trigger_meta (active_from);
 CREATE INDEX ON sandbox.trigger_meta (active_until);
 CREATE INDEX ON sandbox.trigger_meta (added_on);
-
-
-
-
-
 
 
 /*

@@ -104,7 +104,10 @@ class BroomRunToSelectorRun(TriggerdbBase):
     sasdir = TextField(null=True)
     meta_regexp = TextField(null=True)
     active = BooleanField(null=False)
-    # add ranking params
+    ranking_mode = TextField(null=True)
+    selector_weight = FloatField(null=True)
+    class_weight = FloatField(null=True)
+
     added_on = DateTimeField(null=True)
 
     class Meta:
@@ -176,7 +179,7 @@ class TriggerTarget(TriggerdbBase):
 
 class TriggerMeta(TriggerdbBase):
     pk = BigAutoField()
-    triggertarget = ForeignKeyField(
+    trigger_target = ForeignKeyField(
         TriggerTarget,
         column_name="trigger_id",
         field="trigger_id",
@@ -224,9 +227,9 @@ class TriggerMeta(TriggerdbBase):
     r = FloatField(null=True, index=True)
     i = FloatField(null=True, index=True)
     z = FloatField(null=True)
-    j = FloatField(null=True)
+    # j = FloatField(null=True)
     h = FloatField(null=True, index=True)
-    k = FloatField(null=True)
+    # k = FloatField(null=True)
     gaia_g = FloatField(null=True, index=True)
     gaia_bp = FloatField(null=True)
     gaia_rp = FloatField(null=True)
