@@ -102,7 +102,15 @@ CREATE TABLE opsdb.quicklook(
     snr_standard_scale REAL,
     snr_predict REAL,
     logsnr_hmag_coef_all REAL[],
-    zeropt REAL);
+    zeropt REAL,
+    snr_standard_phys REAL,
+    snr_predict_phys REAL,
+    logsnr_hmag_coef_phys REAL[],
+    snrhmag_logs0 REAL,
+    snrhmag_ht REAL,
+    snrhmag_status TEXT,
+    hmag_min REAL,
+    hmag_max REAL);
 
 CREATE TABLE opsdb.quickred(
     pk SERIAL PRIMARY KEY NOT NULL,
@@ -115,7 +123,14 @@ CREATE TABLE opsdb.quickred(
     snr_standard_scale REAL,
     logsnr_hmag_coef_all REAL[],
     zeropt REAL,
-    dither_named TEXT);
+    dither_named TEXT,
+    snr_standard_phys REAL,
+    logsnr_hmag_coef_phys REAL[],
+    snrhmag_logs0 REAL,
+    snrhmag_ht REAL,
+    snrhmag_status TEXT,
+    hmag_min REAL,
+    hmag_max REAL);
 
 CREATE TABLE opsdb.base_priority(
     pk SERIAL PRIMARY KEY NOT NULL,

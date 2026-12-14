@@ -188,6 +188,14 @@ class Quicklook(OpsdbBase):
     snr_predict = FloatField()
     logsnr_hmag_coef_all = ArrayField(field_class=FloatField)
     zeropt = FloatField()
+    snr_predict_phys = FloatField(null=True)
+    snr_standard_phys = FloatField(null=True)
+    logsnr_hmag_coef_phys = ArrayField(field_class=FloatField, null=True)
+    snrhmag_logs0 = FloatField(null=True)
+    snrhmag_ht = FloatField(null=True)
+    snrhmag_status = TextField(null=True)
+    hmag_min = FloatField(null=True)
+    hmag_max = FloatField(null=True)
 
     class Meta:
         table_name = "quicklook"
@@ -207,6 +215,13 @@ class Quickred(OpsdbBase):
     logsnr_hmag_coef_all = ArrayField(field_class=FloatField)
     zeropt = FloatField()
     dither_named = TextField()
+    snr_standard_phys = FloatField(null=True)
+    logsnr_hmag_coef_phys = ArrayField(field_class=FloatField, null=True)
+    snrhmag_logs0 = FloatField(null=True)
+    snrhmag_ht = FloatField(null=True)
+    snrhmag_status = TextField(null=True)
+    hmag_min = FloatField(null=True)
+    hmag_max = FloatField(null=True)
 
     class Meta:
         table_name = "quickred"
