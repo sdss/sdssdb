@@ -42,7 +42,7 @@ CREATE TABLE sandbox.selector_run (
     datafile_timestamp TIMESTAMP (0) WITH TIME ZONE,
     mode TEXT,
     cmd TEXT,
-    added_on TIMESTAMP (0) WITH TIME ZONE,
+    added_on TIMESTAMP (0) WITH TIME ZONE default current_timestamp,
     active BOOLEAN,
     -- valid_from TIMESTAMP (0) WITH TIME ZONE,
     -- valid_until TIMESTAMP (0) WITH TIME ZONE
@@ -108,7 +108,7 @@ CREATE TABLE sandbox.broom_run_to_selector_run (
     object_class TEXT,
     owner TEXT,
     sasdir TEXT,
-    meta_regexp TEXT,
+    meta_regex TEXT,
     active BOOLEAN,
     ranking_mode TEXT,
     selector_weight REAL,

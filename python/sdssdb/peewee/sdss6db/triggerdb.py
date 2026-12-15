@@ -102,7 +102,7 @@ class BroomRunToSelectorRun(TriggerdbBase):
     object_class = TextField(null=True)
     owner = TextField(null=True)
     sasdir = TextField(null=True)
-    meta_regexp = TextField(null=True)
+    meta_regex = TextField(null=True)
     active = BooleanField(null=False)
     ranking_mode = TextField(null=True)
     selector_weight = FloatField(null=True)
@@ -234,6 +234,8 @@ class TriggerMeta(TriggerdbBase):
     gaia_bp = FloatField(null=True)
     gaia_rp = FloatField(null=True)
     optical_prov = TextField(null=True)
+    observe_from_mjd = FloatField(null=True)
+    observe_until_mjd = FloatField(null=True)
 
     active = BooleanField(null=False)
     active_from = DateTimeField(null=True)
