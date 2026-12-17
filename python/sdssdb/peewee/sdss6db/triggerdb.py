@@ -12,36 +12,20 @@
 # import os
 # import numpy as np
 
-from peewee import (
-    AutoField,
-    BigAutoField,
-    # BigIntegerField,
-    BooleanField,
-    DateTimeField,
-    # DeferredThroughModel,
-    DoubleField,
-    FloatField,
-    ForeignKeyField,
-    IntegerField,
-    # ManyToManyField,
-    TextField,
-    # UUIDField,
-    # fn,
-)
-
+from peewee import (AutoField, BigAutoField, BooleanField, DateTimeField,
+                    DoubleField, FloatField, ForeignKeyField, IntegerField,
+                    TextField)
 
 from .. import BaseModel
 from . import database
-from .targetdb import (
-    Instrument, Cadence, Carton,
-    Observatory, Field, CartonToTarget
-)
+from .targetdb import (Cadence, Carton, CartonToTarget, Field, Instrument,
+                       Observatory)
 
 
 class TriggerdbBase(BaseModel):
     class Meta:
-        # schema = "triggerdb"
-        schema = "sandbox"   # change back after debug phase
+        schema = "triggerdb"
+        # schema = "sandbox"   # use this for debugging
         database = database
         use_reflection = False
 
@@ -141,27 +125,8 @@ class SelectorTarget(TriggerdbBase):
         table_name = "selector_target"
 
 
-# class TriggerVetoLocation(TriggerdbBase):
-#     pk = BigAutoField()
-#     ra = DoubleField(null=True)
-#     dec = DoubleField(null=True)
-#     radius_deg = FloatField(null=True)
-#     merit = FloatField(null=True)
-#     n_exposures = IntegerField(null=True)
-#     # mjd_start = FloatField(null=True)
-#     # mjd_end = FloatField(null=True)
-#     active = BooleanField(null=False)
-#     valid_from = DateTimeField(null=True)
-#     valid_until = DateTimeField(null=True)
-#     added_on = DateTimeField(null=True)
-#
-#     class Meta:
-#         table_name = "veto_location"
-
-
 class TriggerTarget(TriggerdbBase):
     trigger_id = BigAutoField()
-    # catalogid = BigIntegerField(null=True, index=True)
     ra = DoubleField(null=True)
     dec = DoubleField(null=True)
     pmra = FloatField(null=True)
@@ -224,9 +189,7 @@ class TriggerMeta(TriggerdbBase):
     r = FloatField(null=True, index=True)
     i = FloatField(null=True, index=True)
     z = FloatField(null=True)
-    # j = FloatField(null=True)
     h = FloatField(null=True, index=True)
-    # k = FloatField(null=True)
     gaia_g = FloatField(null=True, index=True)
     gaia_bp = FloatField(null=True)
     gaia_rp = FloatField(null=True)
@@ -241,34 +204,6 @@ class TriggerMeta(TriggerdbBase):
 
     class Meta:
         table_name = "trigger_meta"
-
-
-# class TriggerMagnitude(TriggerdbBase):
-#     pk = BigAutoField()
-#     trigger_meta = ForeignKeyField(
-#         TriggerMeta,
-#         column_name="trigger_meta_pk",
-#         field="pk",
-#         null=True,
-#         index=True,
-#         backref="trigger_magnitudes",
-#         on_delete="CASCADE",
-#         on_update="CASCADE",
-#     )
-#     g = FloatField(null=True, index=True)
-#     r = FloatField(null=True, index=True)
-#     i = FloatField(null=True, index=True)
-#     z = FloatField(null=True)
-#     j = FloatField(null=True)
-#     h = FloatField(null=True, index=True)
-#     k = FloatField(null=True)
-#     gaia_g = FloatField(null=True, index=True)
-#     gaia_bp = FloatField(null=True)
-#     gaia_rp = FloatField(null=True)
-#     optical_prov = TextField(null=True)
-#
-#     class Meta:
-#         table_name = "trigger_magnitude"
 
 
 class TriggerMetaToSelectorTarget(TriggerdbBase):

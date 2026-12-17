@@ -2,6 +2,19 @@
 
 This document records the main changes to the `sdssdb` code.
 
+## 1.1.4 (2026-12-17)
+
+## 🚀 New
+
+* Several updates in support of the SDSS-VI TRIGGER program, including:
+* Several new tables in sdss6db.triggerdb schema (see python/sdssdb/peewee/sdss6db/triggerdb.py)
+* New peewee ORM for these tables (python/sdssdb/peewee/sdss6db/triggerdb.py)
+* Some manual INSERT statements to support TRIGGER cartons (schema/sdss6db/targetdb/targetdb_trigger.sql)
+
+### 🔧 Fixed
+
+* Removed 'SET search_path' command from schema/sdss6db/targetdb/targetdb.sql (breaking indexes)
+
 ## 1.1.3 (2026-10-15)
 
 ## 🚀 New

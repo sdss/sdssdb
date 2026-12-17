@@ -2,33 +2,31 @@
 
 triggerdb schema for sdss6db.
 
-Created Nov 2026 - Tom Dwelly
+Created Dec 2026 - Tom Dwelly
 
 These tables support the dataflow for the SDSS-VI DUE TRIGGER project
-
-DEBUG version initially puts all of these tables in the sandbox.
-TODO global replace 'sandbox.' -> 'triggerdb.'
 
 */
 
 CREATE SCHEMA IF NOT EXISTS triggerdb;
 
-SET search_path TO triggerdb;
+/* this breaks q3c indexing */
+-- SET search_path TO triggerdb;
 
 /* Tidying up
-DROP TABLE IF EXISTS sandbox.selector_run CASCADE;
-DROP TABLE IF EXISTS sandbox.selector_target CASCADE;
-DROP TABLE IF EXISTS sandbox.broom_run CASCADE;
-DROP TABLE IF EXISTS sandbox.broom_run_to_selector_run CASCADE;
-DROP TABLE IF EXISTS sandbox.trigger_target CASCADE;
-DROP TABLE IF EXISTS sandbox.trigger_meta CASCADE;
-DROP TABLE IF EXISTS sandbox.trigger_meta_to_selector_target CASCADE;
-DROP TABLE IF EXISTS sandbox.c2t_to_trigger_meta CASCADE;
-DROP TABLE IF EXISTS sandbox.trigger_field CASCADE;
-DROP TABLE IF EXISTS sandbox.trigger_field_to_target_field CASCADE;
+-- DROP TABLE IF EXISTS sandbox.selector_run CASCADE;
+-- DROP TABLE IF EXISTS sandbox.selector_target CASCADE;
+-- DROP TABLE IF EXISTS sandbox.broom_run CASCADE;
+-- DROP TABLE IF EXISTS sandbox.broom_run_to_selector_run CASCADE;
+-- DROP TABLE IF EXISTS sandbox.trigger_target CASCADE;
+-- DROP TABLE IF EXISTS sandbox.trigger_meta CASCADE;
+-- DROP TABLE IF EXISTS sandbox.trigger_meta_to_selector_target CASCADE;
+-- DROP TABLE IF EXISTS sandbox.c2t_to_trigger_meta CASCADE;
+-- DROP TABLE IF EXISTS sandbox.trigger_field CASCADE;
+-- DROP TABLE IF EXISTS sandbox.trigger_field_to_target_field CASCADE;
 */
 
-CREATE TABLE sandbox.selector_run (
+CREATE TABLE triggerdb.selector_run (
     pk SERIAL PRIMARY KEY NOT NULL,
     selector TEXT NOT NULL,
     repo TEXT,
@@ -44,13 +42,11 @@ CREATE TABLE sandbox.selector_run (
     mode TEXT,
     cmd TEXT,
     added_on TIMESTAMP (0) WITH TIME ZONE default current_timestamp,
-    active BOOLEAN,
-    -- valid_from TIMESTAMP (0) WITH TIME ZONE,
-    -- valid_until TIMESTAMP (0) WITH TIME ZONE
+    active BOOLEAN
     );
 
 
-CREATE TABLE sandbox.selector_target (
+CREATE TABLE triggerdb.selector_target (
     pk BIGSERIAL PRIMARY KEY NOT NULL,
     selector_run_pk INTEGER NOT NULL,
     sel_objid TEXT,
@@ -73,23 +69,7 @@ CREATE TABLE sandbox.selector_target (
     );
 
 
-/* Now deprecated
-CREATE TABLE sandbox.veto_location (
-    pk SERIAL PRIMARY KEY NOT NULL,
-    ra DOUBLE PRECISION,
-    dec DOUBLE PRECISION,
-    radius_deg REAL,
-    -- mjd_start REAL,
-    -- mjd_end REAL,
-    active BOOLEAN,
-    valid_from TIMESTAMP (0) WITH TIME ZONE,
-    valid_until TIMESTAMP (0) WITH TIME ZONE,
-    added_on TIMESTAMP (0) WITH TIME ZONE default current_timestamp
-    );
-*/
-
-
-CREATE TABLE sandbox.broom_run (
+CREATE TABLE triggerdb.broom_run (
     pk SERIAL PRIMARY KEY NOT NULL,
     repo TEXT,
     tag TEXT,
@@ -100,7 +80,7 @@ CREATE TABLE sandbox.broom_run (
     );
 
 
-CREATE TABLE sandbox.broom_run_to_selector_run (
+CREATE TABLE triggerdb.broom_run_to_selector_run (
     pk SERIAL PRIMARY KEY NOT NULL,
     broom_run_pk INTEGER,
     selector_run_pk INTEGER,
@@ -112,7 +92,7 @@ CREATE TABLE sandbox.broom_run_to_selector_run (
     meta_regex TEXT,
     active BOOLEAN,
     selector_weight REAL,
-    class_weight REAL
+    class_weight REAL,
     added_on TIMESTAMP (0) WITH TIME ZONE default current_timestamp
     );
 
@@ -142,12 +122,10 @@ entry was first added to the database.  New runs of thebroom may mark
 older entries in trigger_carton_to_target with active=False. Also
 contains magnitude information.
 
--- trigger_magnitude - deprecated, now included in trigger_meta
-
 */
 
 
-CREATE TABLE sandbox.trigger_target (
+CREATE TABLE triggerdb.trigger_target (
     trigger_id BIGSERIAL PRIMARY KEY,
     -- catalogid BIGINT,
     ra DOUBLE PRECISION,
@@ -156,13 +134,10 @@ CREATE TABLE sandbox.trigger_target (
     pmdec REAL,
     epoch REAL,
     parallax REAL,
-    -- active BOOLEAN,
-    -- valid_from TIMESTAMP (0) WITH TIME ZONE,
-    -- valid_until TIMESTAMP (0) WITH TIME ZONE,
     added_on TIMESTAMP (0) WITH TIME ZONE default current_timestamp
     );
 
-CREATE TABLE sandbox.trigger_meta (
+CREATE TABLE triggerdb.trigger_meta (
     pk BIGSERIAL PRIMARY KEY NOT NULL,
     trigger_id BIGINT NOT NULL,
     lambda_eff REAL,
@@ -180,9 +155,7 @@ CREATE TABLE sandbox.trigger_meta (
     r REAL,
     i REAL,
     z REAL,
-    -- j REAL,
     h REAL,
-    -- k REAL,
     gaia_g REAL,
     gaia_bp REAL,
     gaia_rp REAL,
@@ -195,14 +168,14 @@ CREATE TABLE sandbox.trigger_meta (
     added_on TIMESTAMP (0) WITH TIME ZONE default current_timestamp
     );
 
-CREATE TABLE sandbox.trigger_meta_to_selector_target (
+CREATE TABLE triggerdb.trigger_meta_to_selector_target (
     pk BIGSERIAL PRIMARY KEY NOT NULL,
     trigger_meta_pk BIGINT,
     selector_target_pk BIGINT,
     added_on TIMESTAMP (0) WITH TIME ZONE default current_timestamp
     );
 
-CREATE TABLE sandbox.c2t_to_trigger_meta (
+CREATE TABLE triggerdb.c2t_to_trigger_meta (
     pk BIGSERIAL PRIMARY KEY NOT NULL,
     carton_to_target_pk BIGINT,
     trigger_meta_pk BIGINT,
@@ -210,14 +183,14 @@ CREATE TABLE sandbox.c2t_to_trigger_meta (
     );
 
 /* managed by TheBroom */
-CREATE TABLE sandbox.trigger_field (
+CREATE TABLE triggerdb.trigger_field (
     pk SERIAL PRIMARY KEY NOT NULL,
     trigger_field_id INTEGER NOT NULL UNIQUE,
     racen DOUBLE PRECISION NOT NULL,
     deccen DOUBLE PRECISION NOT NULL,
     position_angle REAL NOT NULL,
     cadence_pk INTEGER,
-    observatory_pk INTEGER,  -- or better in trigger_field_to_target_field?
+    observatory_pk INTEGER,
     observe_from_mjd REAL,
     observe_until_mjd REAL,
     merit REAL,
@@ -228,7 +201,7 @@ CREATE TABLE sandbox.trigger_field (
     );
 
 /* managed by ninja */
-CREATE TABLE sandbox.trigger_field_to_target_field (
+CREATE TABLE triggerdb.trigger_field_to_target_field (
     pk SERIAL PRIMARY KEY NOT NULL,
     trigger_field_pk INTEGER,
     target_field_pk INTEGER,
@@ -238,72 +211,72 @@ CREATE TABLE sandbox.trigger_field_to_target_field (
 
 -- Foreign keys
 
-ALTER TABLE ONLY sandbox.broom_run_to_selector_run
+ALTER TABLE ONLY triggerdb.broom_run_to_selector_run
     ADD CONSTRAINT broom_run_fk
-    FOREIGN KEY (broom_run_pk) REFERENCES sandbox.broom_run(pk)
+    FOREIGN KEY (broom_run_pk) REFERENCES triggerdb.broom_run(pk)
     ON UPDATE CASCADE ON DELETE CASCADE;
 
-ALTER TABLE ONLY sandbox.broom_run_to_selector_run
+ALTER TABLE ONLY triggerdb.broom_run_to_selector_run
     ADD CONSTRAINT broom_run_to_selector_run_selector_run_fk
-    FOREIGN KEY (selector_run_pk) REFERENCES sandbox.selector_run(pk)
+    FOREIGN KEY (selector_run_pk) REFERENCES triggerdb.selector_run(pk)
     ON UPDATE CASCADE ON DELETE CASCADE;
 
 
-ALTER TABLE ONLY sandbox.selector_target
+ALTER TABLE ONLY triggerdb.selector_target
     ADD CONSTRAINT selector_target_selector_run_fk
-    FOREIGN KEY (selector_run_pk) REFERENCES sandbox.selector_run(pk)
+    FOREIGN KEY (selector_run_pk) REFERENCES triggerdb.selector_run(pk)
     ON UPDATE CASCADE ON DELETE CASCADE;
 
 
-ALTER TABLE ONLY sandbox.trigger_meta
+ALTER TABLE ONLY triggerdb.trigger_meta
     ADD CONSTRAINT trigger_meta_trigger_id_fk
-    FOREIGN KEY (trigger_id) REFERENCES sandbox.trigger_target(trigger_id)
+    FOREIGN KEY (trigger_id) REFERENCES triggerdb.trigger_target(trigger_id)
     ON UPDATE CASCADE ON DELETE CASCADE;
 
-ALTER TABLE ONLY sandbox.trigger_meta
+ALTER TABLE ONLY triggerdb.trigger_meta
     ADD CONSTRAINT trigger_meta_carton_fk
     FOREIGN KEY (carton_pk) REFERENCES targetdb.carton(pk)
     ON UPDATE CASCADE ON DELETE CASCADE;
 
-ALTER TABLE ONLY sandbox.trigger_meta
+ALTER TABLE ONLY triggerdb.trigger_meta
     ADD CONSTRAINT trigger_meta_instrument_fk
     FOREIGN KEY (instrument_pk) REFERENCES targetdb.instrument(pk)
     ON UPDATE CASCADE ON DELETE CASCADE;
 
-ALTER TABLE ONLY sandbox.trigger_meta
+ALTER TABLE ONLY triggerdb.trigger_meta
     ADD CONSTRAINT trigger_meta_cadence_fk
     FOREIGN KEY (cadence_pk) REFERENCES targetdb.cadence(pk)
     ON UPDATE CASCADE ON DELETE CASCADE;
 
 
-ALTER TABLE ONLY sandbox.trigger_meta_to_selector_target
+ALTER TABLE ONLY triggerdb.trigger_meta_to_selector_target
     ADD CONSTRAINT trigger_meta_to_selector_target_trigger_meta_fk
-    FOREIGN KEY (trigger_meta_pk) REFERENCES sandbox.trigger_meta(pk)
+    FOREIGN KEY (trigger_meta_pk) REFERENCES triggerdb.trigger_meta(pk)
     ON UPDATE CASCADE ON DELETE CASCADE;
 
-ALTER TABLE ONLY sandbox.trigger_meta_to_selector_target
+ALTER TABLE ONLY triggerdb.trigger_meta_to_selector_target
     ADD CONSTRAINT trigger_meta_to_selector_target_selector_target_fk
-    FOREIGN KEY (selector_target_pk) REFERENCES sandbox.selector_target(pk)
+    FOREIGN KEY (selector_target_pk) REFERENCES triggerdb.selector_target(pk)
     ON UPDATE CASCADE ON DELETE CASCADE;
 
 
-ALTER TABLE ONLY sandbox.c2t_to_trigger_meta
+ALTER TABLE ONLY triggerdb.c2t_to_trigger_meta
     ADD CONSTRAINT c2t_to_trigger_meta_carton_to_target_fk
-    FOREIGN KEY (carton_to_target_pk) REFERENCES targetdb.carton_to_target_pk
+    FOREIGN KEY (carton_to_target_pk) REFERENCES targetdb.carton_to_target
     ON UPDATE CASCADE ON DELETE CASCADE;
 
-ALTER TABLE ONLY sandbox.c2t_to_trigger_meta
+ALTER TABLE ONLY triggerdb.c2t_to_trigger_meta
     ADD CONSTRAINT c2t_to_trigger_meta_trigger_meta_fk
-    FOREIGN KEY (trigger_meta_pk) REFERENCES sandbox.trigger_meta(pk)
+    FOREIGN KEY (trigger_meta_pk) REFERENCES triggerdb.trigger_meta(pk)
     ON UPDATE CASCADE ON DELETE CASCADE;
 
 
-ALTER TABLE ONLY sandbox.trigger_field
+ALTER TABLE ONLY triggerdb.trigger_field
     ADD CONSTRAINT trigger_field_cadence_fk
     FOREIGN KEY (cadence_pk) REFERENCES targetdb.cadence(pk)
     ON UPDATE CASCADE ON DELETE CASCADE;
 
-ALTER TABLE ONLY sandbox.trigger_field
+ALTER TABLE ONLY triggerdb.trigger_field
     ADD CONSTRAINT trigger_field_observatory_fk
     FOREIGN KEY (observatory_pk) REFERENCES targetdb.observatory(pk)
     ON UPDATE CASCADE ON DELETE CASCADE;
@@ -311,41 +284,40 @@ ALTER TABLE ONLY sandbox.trigger_field
 
 -- Indices
 
-CREATE INDEX ON sandbox.selector_target USING BTREE(q3c_ang2ipix(ra, dec));
+CREATE INDEX ON triggerdb.selector_target USING BTREE(q3c_ang2ipix(ra, dec));
 
-CREATE INDEX ON sandbox.broom_run USING BTREE(status);
-CREATE INDEX ON sandbox.broom_run USING BTREE(plan);
+CREATE INDEX ON triggerdb.broom_run USING BTREE(status);
+CREATE INDEX ON triggerdb.broom_run USING BTREE(plan);
 
-CREATE INDEX ON sandbox.broom_run_to_selector_run USING BTREE(active);
+CREATE INDEX ON triggerdb.broom_run_to_selector_run USING BTREE(active);
 
-CREATE INDEX ON sandbox.selector_run USING BTREE(selector);
-CREATE INDEX ON sandbox.selector_run USING BTREE(time_slug);
-CREATE INDEX ON sandbox.selector_run  USING BTREE(metafile);
+CREATE INDEX ON triggerdb.selector_run USING BTREE(selector);
+CREATE INDEX ON triggerdb.selector_run USING BTREE(time_slug);
+CREATE INDEX ON triggerdb.selector_run  USING BTREE(metafile);
 
-CREATE INDEX ON sandbox.trigger_target (fiber_type);
-CREATE INDEX ON sandbox.trigger_target (q3c_ang2ipix(ra, dec));
-CREATE INDEX ON sandbox.trigger_target (added_on);
+CREATE INDEX ON triggerdb.trigger_target (q3c_ang2ipix(ra, dec));
+CREATE INDEX ON triggerdb.trigger_target (added_on);
 
-CREATE INDEX ON sandbox.trigger_meta (instrument_pk);
-CREATE INDEX ON sandbox.trigger_meta (priority);
-CREATE INDEX ON sandbox.trigger_meta (g);
-CREATE INDEX ON sandbox.trigger_meta (r);
-CREATE INDEX ON sandbox.trigger_meta (i);
-CREATE INDEX ON sandbox.trigger_meta (gaia_g);
-CREATE INDEX ON sandbox.trigger_meta (h);
-CREATE INDEX ON sandbox.trigger_meta (observe_from_mjd);
-CREATE INDEX ON sandbox.trigger_meta (observe_until_mjd);
-CREATE INDEX ON sandbox.trigger_meta (active);
-CREATE INDEX ON sandbox.trigger_meta (active_from);
-CREATE INDEX ON sandbox.trigger_meta (active_until);
-CREATE INDEX ON sandbox.trigger_meta (added_on);
+CREATE INDEX ON triggerdb.trigger_meta (instrument_pk);
+CREATE INDEX ON triggerdb.trigger_meta (priority);
+CREATE INDEX ON triggerdb.trigger_meta (g);
+CREATE INDEX ON triggerdb.trigger_meta (r);
+CREATE INDEX ON triggerdb.trigger_meta (i);
+CREATE INDEX ON triggerdb.trigger_meta (gaia_g);
+CREATE INDEX ON triggerdb.trigger_meta (h);
+CREATE INDEX ON triggerdb.trigger_meta (observe_from_mjd);
+CREATE INDEX ON triggerdb.trigger_meta (observe_until_mjd);
+CREATE INDEX ON triggerdb.trigger_meta (active);
+CREATE INDEX ON triggerdb.trigger_meta (active_from);
+CREATE INDEX ON triggerdb.trigger_meta (active_until);
+CREATE INDEX ON triggerdb.trigger_meta (added_on);
 
-CREATE INDEX ON sandbox.trigger_field (q3c_ang2ipix(racen, deccen));
-CREATE INDEX ON sandbox.trigger_field (trigger_field_id);
-CREATE INDEX ON sandbox.trigger_field (observe_from_mjd);
-CREATE INDEX ON sandbox.trigger_field (observe_until_mjd);
-CREATE INDEX ON sandbox.trigger_field (merit);
-CREATE INDEX ON sandbox.trigger_field (active);
+CREATE INDEX ON triggerdb.trigger_field (q3c_ang2ipix(racen, deccen));
+CREATE INDEX ON triggerdb.trigger_field (trigger_field_id);
+CREATE INDEX ON triggerdb.trigger_field (observe_from_mjd);
+CREATE INDEX ON triggerdb.trigger_field (observe_until_mjd);
+CREATE INDEX ON triggerdb.trigger_field (merit);
+CREATE INDEX ON triggerdb.trigger_field (active);
 
 /*
 catalogdb table used by TRIGGER to link entries in
@@ -360,6 +332,8 @@ Maybe let xmatch-rs manage this?
 
 */
 
+/* don't implement this just yet
+
 CREATE TABLE sandbox.catalog_to_trigger_target (
     catalogid BIGINT,
     target_id BIGINT,
@@ -373,3 +347,28 @@ CREATE INDEX ON sandbox.catalog_to_trigger_target(catalogid);
 CREATE INDEX ON sandbox.catalog_to_trigger_target(target_id);
 CREATE INDEX ON sandbox.catalog_to_trigger_target(best);
 CREATE INDEX ON sandbox.catalog_to_trigger_target(version_id);
+
+*/
+
+-- Permissions
+
+-- sdss: full access to the schema and its objects.
+GRANT ALL PRIVILEGES ON SCHEMA triggerdb TO sdss;
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA triggerdb TO sdss;
+GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA triggerdb TO sdss;
+GRANT ALL PRIVILEGES ON ALL FUNCTIONS IN SCHEMA triggerdb TO sdss;
+
+-- sdss_user: read-only access.
+GRANT USAGE ON SCHEMA triggerdb TO sdss_user;
+GRANT SELECT ON ALL TABLES IN SCHEMA triggerdb TO sdss_user;
+GRANT SELECT ON ALL SEQUENCES IN SCHEMA triggerdb TO sdss_user;
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA triggerdb TO sdss_user;
+
+-- Apply the same privileges to objects created in the future.
+ALTER DEFAULT PRIVILEGES IN SCHEMA triggerdb GRANT ALL PRIVILEGES ON TABLES TO sdss;
+ALTER DEFAULT PRIVILEGES IN SCHEMA triggerdb GRANT ALL PRIVILEGES ON SEQUENCES TO sdss;
+ALTER DEFAULT PRIVILEGES IN SCHEMA triggerdb GRANT ALL PRIVILEGES ON FUNCTIONS TO sdss;
+
+ALTER DEFAULT PRIVILEGES IN SCHEMA triggerdb GRANT SELECT ON TABLES TO sdss_user;
+ALTER DEFAULT PRIVILEGES IN SCHEMA triggerdb GRANT SELECT ON SEQUENCES TO sdss_user;
+ALTER DEFAULT PRIVILEGES IN SCHEMA triggerdb GRANT EXECUTE ON FUNCTIONS TO sdss_user;

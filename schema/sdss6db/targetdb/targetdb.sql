@@ -7,6 +7,7 @@ Updated Feb 2020 - J. Sánchez-Gallego
 Updated Feb 2021 - J. Donor
 Updated Oct 2021 - J. Sánchez-Gallego (updated positioner table).
 Updated Nov 2026 - J. Sánchez-Gallego (updated schema for the sdss6db database).
+Updated Dec 2026 - T. Dwelly (remove SET search_path command)
 
 Changes with respect to sdss5db.targetdb:
 
@@ -40,7 +41,8 @@ targeting_generation_to_version:
 
 CREATE SCHEMA targetdb;
 
-SET search_path TO targetdb;
+/* this breaks q3c indexing */
+-- SET search_path TO targetdb;
 
 CREATE TABLE targetdb.target (
     catalogid BIGINT PRIMARY KEY NOT NULL,
