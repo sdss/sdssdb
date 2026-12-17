@@ -8,16 +8,19 @@
 
 from __future__ import annotations
 
+from datetime import datetime
+
 from typing import Optional
 
 from sqlalchemy import (
     ARRAY,
+    REAL,
     BigInteger,
     Boolean,
+    DateTime,
     Double,
     ForeignKey,
     Integer,
-    REAL,
     SmallInteger,
     Text,
 )
@@ -3493,6 +3496,452 @@ class SDSS_ID_To_Catalog(Base):
     tycho2: Mapped[Optional["Tycho2"]] = relationship("Tycho2")
     unwise: Mapped[Optional["unWISE"]] = relationship("unWISE")
     virac2: Mapped[Optional["VIRAC2"]] = relationship("VIRAC2")
+
+
+class DueRhythmSuperset(Base):
+    __tablename__ = "due_rhythm_superset"
+
+    gaia_dr3_source_id: Mapped[Optional[int]] = mapped_column(
+        BigInteger, ForeignKey("catalogdb.gaia_dr3_source.source_id"), index=True
+    )
+    ra: Mapped[Optional[float]] = mapped_column(Double)
+    dec: Mapped[Optional[float]] = mapped_column(Double)
+    sdss_id: Mapped[Optional[int]] = mapped_column(BigInteger, index=True)
+    catalogid_v1: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    type: Mapped[Optional[str]] = mapped_column(Text)
+    epoch: Mapped[Optional[float]] = mapped_column(REAL)
+    mag_g: Mapped[Optional[float]] = mapped_column(REAL)
+    mag_r: Mapped[Optional[float]] = mapped_column(REAL)
+    mag_i: Mapped[Optional[float]] = mapped_column(REAL)
+    mag_z: Mapped[Optional[float]] = mapped_column(REAL)
+    mag_gaia_bp: Mapped[Optional[float]] = mapped_column(REAL)
+    mag_gaia_g: Mapped[Optional[float]] = mapped_column(REAL)
+    mag_gaia_rp: Mapped[Optional[float]] = mapped_column(REAL)
+    mag_j: Mapped[Optional[float]] = mapped_column(REAL)
+    mag_h: Mapped[Optional[float]] = mapped_column(REAL)
+    mag_k: Mapped[Optional[float]] = mapped_column(REAL)
+    optical_prov: Mapped[Optional[str]] = mapped_column(Text)
+    healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger, index=True)
+    hats_norder: Mapped[Optional[int]] = mapped_column(SmallInteger, index=True)
+    hats_dir: Mapped[Optional[int]] = mapped_column(BigInteger, index=True)
+    hats_npix: Mapped[Optional[int]] = mapped_column(BigInteger, index=True)
+
+    gaia_dr3: Mapped[Optional["Gaia_DR3"]] = relationship("Gaia_DR3")
+
+
+class HIC_v1(Base):
+    __tablename__ = "hic_v1"
+
+    hge_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    healpix_8: Mapped[Optional[int]] = mapped_column(BigInteger, index=True)
+    origin: Mapped[Optional[str]] = mapped_column(Text)
+    link_class: Mapped[Optional[str]] = mapped_column(Text)
+    tmass_id: Mapped[Optional[str]] = mapped_column(Text, index=True)
+    detected_by: Mapped[Optional[str]] = mapped_column(Text)
+    virac2_id: Mapped[Optional[int]] = mapped_column(BigInteger)
+    vvvx_id: Mapped[Optional[int]] = mapped_column(BigInteger)
+    gps_id: Mapped[Optional[int]] = mapped_column(BigInteger)
+    vhs_id: Mapped[Optional[int]] = mapped_column(BigInteger)
+    ra: Mapped[Optional[float]] = mapped_column(Double)
+    dec: Mapped[Optional[float]] = mapped_column(Double)
+    epoch: Mapped[Optional[float]] = mapped_column(Double)
+    pos_src: Mapped[Optional[str]] = mapped_column(Text)
+    j: Mapped[Optional[float]] = mapped_column(Double)
+    h: Mapped[Optional[float]] = mapped_column(Double, index=True)
+    ks: Mapped[Optional[float]] = mapped_column(Double)
+    ej: Mapped[Optional[float]] = mapped_column(Double)
+    eh: Mapped[Optional[float]] = mapped_column(Double)
+    eks: Mapped[Optional[float]] = mapped_column(Double)
+    phot_src: Mapped[Optional[str]] = mapped_column(Text)
+    tm_j: Mapped[Optional[float]] = mapped_column(Double)
+    tm_h: Mapped[Optional[float]] = mapped_column(Double)
+    tm_ks: Mapped[Optional[float]] = mapped_column(Double)
+    n_components: Mapped[Optional[int]] = mapped_column(BigInteger)
+    companion_frac: Mapped[Optional[float]] = mapped_column(Double)
+    inside_2mass_psf: Mapped[Optional[bool]] = mapped_column(Boolean)
+    in_halo: Mapped[Optional[bool]] = mapped_column(Boolean)
+    flag_shadowed: Mapped[Optional[bool]] = mapped_column(Boolean)
+    flag_halo: Mapped[Optional[bool]] = mapped_column(Boolean)
+    flag_suspicious: Mapped[Optional[bool]] = mapped_column(Boolean)
+    virac2_uwe: Mapped[Optional[float]] = mapped_column(Double)
+    virac2_h_n_det: Mapped[Optional[int]] = mapped_column(SmallInteger)
+    virac2_h_n_obs: Mapped[Optional[int]] = mapped_column(SmallInteger)
+    tmass_ph_qual: Mapped[Optional[str]] = mapped_column(Text)
+    tmass_cc_flg: Mapped[Optional[str]] = mapped_column(Text)
+    tmass_rd_flg: Mapped[Optional[str]] = mapped_column(Text)
+    glimpse_designation: Mapped[Optional[str]] = mapped_column(Text, index=True)
+    glimpse_mag36: Mapped[Optional[float]] = mapped_column(REAL)
+    glimpse_mag36err: Mapped[Optional[float]] = mapped_column(REAL)
+    glimpse_mag45: Mapped[Optional[float]] = mapped_column(REAL)
+    glimpse_mag45err: Mapped[Optional[float]] = mapped_column(REAL)
+    unwise_objid: Mapped[Optional[str]] = mapped_column(
+        Text, ForeignKey("catalogdb.unwise.unwise_objid"), index=True
+    )
+    unwise_primary_status: Mapped[Optional[int]] = mapped_column(BigInteger)
+    unwise_flux_w1: Mapped[Optional[float]] = mapped_column(REAL)
+    unwise_dflux_w1: Mapped[Optional[float]] = mapped_column(REAL)
+    unwise_flux_w2: Mapped[Optional[float]] = mapped_column(REAL)
+    unwise_dflux_w2: Mapped[Optional[float]] = mapped_column(REAL)
+    unwise_fracflux_w1: Mapped[Optional[float]] = mapped_column(REAL)
+    unwise_fracflux_w2: Mapped[Optional[float]] = mapped_column(REAL)
+    unwise_qf_w1: Mapped[Optional[float]] = mapped_column(REAL)
+    unwise_qf_w2: Mapped[Optional[float]] = mapped_column(REAL)
+    unwise_rchi2_w1: Mapped[Optional[float]] = mapped_column(REAL)
+    unwise_rchi2_w2: Mapped[Optional[float]] = mapped_column(REAL)
+    unwise_flags_unwise_w2: Mapped[Optional[float]] = mapped_column(REAL)
+    unwise_flags_info_w2: Mapped[Optional[float]] = mapped_column(REAL)
+    unwise_w1mag: Mapped[Optional[float]] = mapped_column(REAL)
+    unwise_w1err: Mapped[Optional[float]] = mapped_column(REAL)
+    unwise_w2mag: Mapped[Optional[float]] = mapped_column(REAL)
+    unwise_w2err: Mapped[Optional[float]] = mapped_column(REAL)
+    mircatalog: Mapped[Optional[str]] = mapped_column(Text)
+    glimpse_sep: Mapped[Optional[float]] = mapped_column(REAL)
+    glimpse_n_nir: Mapped[Optional[int]] = mapped_column(Integer)
+    glimpse_ks_share: Mapped[Optional[float]] = mapped_column(REAL)
+    glimpse_is_brightest: Mapped[Optional[bool]] = mapped_column(Boolean)
+    unwise_sep: Mapped[Optional[float]] = mapped_column(REAL)
+    unwise_n_nir: Mapped[Optional[int]] = mapped_column(Integer)
+    unwise_ks_share: Mapped[Optional[float]] = mapped_column(REAL)
+    unwise_is_brightest: Mapped[Optional[bool]] = mapped_column(Boolean)
+    healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger, index=True)
+    hats_norder: Mapped[Optional[int]] = mapped_column(SmallInteger, index=True)
+    hats_dir: Mapped[Optional[int]] = mapped_column(BigInteger, index=True)
+    hats_npix: Mapped[Optional[int]] = mapped_column(BigInteger, index=True)
+
+    unwise: Mapped[Optional["unWISE"]] = relationship("unWISE")
+
+
+class Version(Base):
+    __tablename__ = "version"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    plan: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
+    run_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    tag: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+class Catalog(Base):
+    __tablename__ = "catalog"
+
+    catalogid: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger, index=True)
+    ra: Mapped[Optional[float]] = mapped_column(Double)
+    dec: Mapped[Optional[float]] = mapped_column(Double)
+    pmra: Mapped[Optional[float]] = mapped_column(REAL)
+    pmdec: Mapped[Optional[float]] = mapped_column(REAL)
+    epoch: Mapped[Optional[float]] = mapped_column(REAL)
+    parallax: Mapped[Optional[float]] = mapped_column(REAL)
+    added_by: Mapped[Optional[str]] = mapped_column(Text, index=True)
+    added_on: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    version_id: Mapped[Optional[int]] = mapped_column(
+        Integer,
+        ForeignKey("catalogdb.version.id"),
+        index=True,
+    )
+
+    version: Mapped[Optional["Version"]] = relationship("Version")
+
+
+class CatalogToAllWise(Base):
+    __tablename__ = "catalog_to_allwise"
+
+    pk: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    catalogid: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("catalogdb.catalog.catalogid"),
+        index=True,
+    )
+    cntr: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("catalogdb.allwise.cntr"),
+        index=True,
+    )
+    healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger)
+    version_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("catalogdb.version.id"),
+        index=True,
+    )
+    distance: Mapped[Optional[float]] = mapped_column(Double)
+    best: Mapped[Optional[bool]] = mapped_column(Boolean)
+    added_by_phase: Mapped[Optional[int]] = mapped_column(SmallInteger)
+    added_on: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+
+    catalog: Mapped["Catalog"] = relationship("Catalog")
+    version: Mapped["Version"] = relationship("Version")
+    target: Mapped["AllWise"] = relationship("AllWise")
+
+
+class CatalogToDue_Rhythm_Superset(Base):
+    __tablename__ = "catalog_to_due_rhythm_superset"
+
+    pk: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    catalogid: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("catalogdb.catalog.catalogid"),
+        index=True,
+    )
+    catalogid_v1: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("catalogdb.due_rhythm_superset.catalogid_v1"),
+        index=True,
+    )
+    healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger)
+    version_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("catalogdb.version.id"),
+        index=True,
+    )
+    distance: Mapped[Optional[float]] = mapped_column(Double)
+    best: Mapped[Optional[bool]] = mapped_column(Boolean)
+    added_by_phase: Mapped[Optional[int]] = mapped_column(SmallInteger)
+    added_on: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+
+    catalog: Mapped["Catalog"] = relationship("Catalog")
+    version: Mapped["Version"] = relationship("Version")
+    target: Mapped["DueRhythmSuperset"] = relationship("DueRhythmSuperset")
+
+
+class CatalogToeRASSC3_Main_LS10_Public_27jul2026(Base):
+    __tablename__ = "catalog_to_erassc3_main_ls10_public_27jul2026"
+
+    pk: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    catalogid: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("catalogdb.catalog.catalogid"),
+        index=True,
+    )
+    ero_ls10_fullid: Mapped[str] = mapped_column(
+        Text,
+        ForeignKey("catalogdb.erassc3_main_ls10_public_27jul2026.ero_ls10_fullid"),
+        index=True,
+    )
+    healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger)
+    version_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("catalogdb.version.id"),
+        index=True,
+    )
+    distance: Mapped[Optional[float]] = mapped_column(Double)
+    best: Mapped[Optional[bool]] = mapped_column(Boolean)
+    added_by_phase: Mapped[Optional[int]] = mapped_column(SmallInteger)
+    added_on: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+
+    catalog: Mapped["Catalog"] = relationship("Catalog")
+    version: Mapped["Version"] = relationship("Version")
+    target: Mapped["eRASSC3_Main_LS10_Public_27jul2026"] = relationship(
+        "eRASSC3_Main_LS10_Public_27jul2026"
+    )
+
+
+class CatalogToGaia_DR3(Base):
+    __tablename__ = "catalog_to_gaia_dr3_source"
+
+    pk: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    catalogid: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("catalogdb.catalog.catalogid"),
+        index=True,
+    )
+    source_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("catalogdb.gaia_dr3_source.source_id"),
+        index=True,
+    )
+    healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger)
+    version_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("catalogdb.version.id"),
+        index=True,
+    )
+    distance: Mapped[Optional[float]] = mapped_column(Double)
+    best: Mapped[Optional[bool]] = mapped_column(Boolean)
+    added_by_phase: Mapped[Optional[int]] = mapped_column(SmallInteger)
+    added_on: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+
+    catalog: Mapped["Catalog"] = relationship("Catalog")
+    version: Mapped["Version"] = relationship("Version")
+    target: Mapped["Gaia_DR3"] = relationship("Gaia_DR3")
+
+
+class CatalogToHIC_v1(Base):
+    __tablename__ = "catalog_to_hic_v1"
+
+    pk: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    catalogid: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("catalogdb.catalog.catalogid"),
+        index=True,
+    )
+    hge_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("catalogdb.hic_v1.hge_id"),
+        index=True,
+    )
+    healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger)
+    version_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("catalogdb.version.id"),
+        index=True,
+    )
+    distance: Mapped[Optional[float]] = mapped_column(Double)
+    best: Mapped[Optional[bool]] = mapped_column(Boolean)
+    added_by_phase: Mapped[Optional[int]] = mapped_column(SmallInteger)
+    added_on: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+
+    catalog: Mapped["Catalog"] = relationship("Catalog")
+    version: Mapped["Version"] = relationship("Version")
+    target: Mapped["HIC_v1"] = relationship("HIC_v1")
+
+
+class CatalogToSDSS5_Skies_v2(Base):
+    __tablename__ = "catalog_to_sdss5_skies_v2"
+
+    pk: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    catalogid: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("catalogdb.catalog.catalogid"),
+        index=True,
+    )
+    pix_32768: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("catalogdb.sdss5_skies_v2.pix_32768"),
+        index=True,
+    )
+    healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger)
+    version_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("catalogdb.version.id"),
+        index=True,
+    )
+    distance: Mapped[Optional[float]] = mapped_column(Double)
+    best: Mapped[Optional[bool]] = mapped_column(Boolean)
+    added_by_phase: Mapped[Optional[int]] = mapped_column(SmallInteger)
+    added_on: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+
+    catalog: Mapped["Catalog"] = relationship("Catalog")
+    version: Mapped["Version"] = relationship("Version")
+    target: Mapped["SDSS5_Skies_v2"] = relationship("SDSS5_Skies_v2")
+
+
+class CatalogToSDSS_DR16_QSO(Base):
+    __tablename__ = "catalog_to_sdss_dr16_qso"
+
+    pk: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    catalogid: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("catalogdb.catalog.catalogid"),
+        index=True,
+    )
+    id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("catalogdb.sdss_dr16_qso.id"),
+        index=True,
+    )
+    healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger)
+    version_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("catalogdb.version.id"),
+        index=True,
+    )
+    distance: Mapped[Optional[float]] = mapped_column(Double)
+    best: Mapped[Optional[bool]] = mapped_column(Boolean)
+    added_by_phase: Mapped[Optional[int]] = mapped_column(SmallInteger)
+    added_on: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+
+    catalog: Mapped["Catalog"] = relationship("Catalog")
+    version: Mapped["Version"] = relationship("Version")
+    target: Mapped["SDSS_DR16_QSO"] = relationship("SDSS_DR16_QSO")
+
+
+class CatalogToSDSS_DR20_QSO_Prop_v6_2_1(Base):
+    __tablename__ = "catalog_to_sdss_dr20_qso_prop_v6_2_1"
+
+    pk: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    catalogid: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("catalogdb.catalog.catalogid"),
+        index=True,
+    )
+    id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("catalogdb.sdss_dr20_qso_prop_v6_2_1.id"),
+        index=True,
+    )
+    healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger)
+    version_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("catalogdb.version.id"),
+        index=True,
+    )
+    distance: Mapped[Optional[float]] = mapped_column(Double)
+    best: Mapped[Optional[bool]] = mapped_column(Boolean)
+    added_by_phase: Mapped[Optional[int]] = mapped_column(SmallInteger)
+    added_on: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+
+    catalog: Mapped["Catalog"] = relationship("Catalog")
+    version: Mapped["Version"] = relationship("Version")
+    target: Mapped["SDSS_DR20_QSO_Prop_v6_2_1"] = relationship("SDSS_DR20_QSO_Prop_v6_2_1")
+
+
+class CatalogToTwoMassPSC(Base):
+    __tablename__ = "catalog_to_twomass_psc"
+
+    pk: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    catalogid: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("catalogdb.catalog.catalogid"),
+        index=True,
+    )
+    pts_key: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("catalogdb.twomass_psc.pts_key"),
+        index=True,
+    )
+    healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger)
+    version_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("catalogdb.version.id"),
+        index=True,
+    )
+    distance: Mapped[Optional[float]] = mapped_column(Double)
+    best: Mapped[Optional[bool]] = mapped_column(Boolean)
+    added_by_phase: Mapped[Optional[int]] = mapped_column(SmallInteger)
+    added_on: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+
+    catalog: Mapped["Catalog"] = relationship("Catalog")
+    version: Mapped["Version"] = relationship("Version")
+    target: Mapped["TwoMassPSC"] = relationship("TwoMassPSC")
+
+
+class CatalogToTycho2(Base):
+    __tablename__ = "catalog_to_tycho2"
+
+    pk: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    catalogid: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("catalogdb.catalog.catalogid"),
+        index=True,
+    )
+    tycid: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("catalogdb.tycho2.tycid"),
+        index=True,
+    )
+    healpix_29: Mapped[Optional[int]] = mapped_column(BigInteger)
+    version_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("catalogdb.version.id"),
+        index=True,
+    )
+    distance: Mapped[Optional[float]] = mapped_column(Double)
+    best: Mapped[Optional[bool]] = mapped_column(Boolean)
+    added_by_phase: Mapped[Optional[int]] = mapped_column(SmallInteger)
+    added_on: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+
+    catalog: Mapped["Catalog"] = relationship("Catalog")
+    version: Mapped["Version"] = relationship("Version")
+    target: Mapped["Tycho2"] = relationship("Tycho2")
 
 
 def define_relations():

@@ -2,14 +2,20 @@
 
 This document records the main changes to the `sdssdb` code.
 
-## 1.1.4 (2026-12-17)
+=======
+## Next release
 
 ## 🚀 New
 
+* Support for the `sdss6db` database. Added schemas for `catalogdb` (moved from `as5db`) and `targetdb`, with permission grants, and Peewee and SQLAlchemy models for both schemas, including the `catalog` and `catalog_to_*` tables.
+* Peewee models for the Astra 1.0 schema (IPL-5).
+* Schema for the `opsdb` DR21 load table.
+* Peewee model for the `sdss5db` `catalogdb.mv_apogee_id_to_sdss_id` table.
+* Added physical S/N-vs-H fit columns (`snr_standard_phys`, `logsnr_hmag_coef_phys`, `snrhmag_logs0`, `snrhmag_ht`, `snrhmag_status`, `hmag_min`, `hmag_max`; `snr_predict_phys` in `quicklook`) to `opsdb.quicklook` and `opsdb.quickred`.
 * Several updates in support of the SDSS-VI TRIGGER program, including:
-* Several new tables in sdss6db.triggerdb schema (see python/sdssdb/peewee/sdss6db/triggerdb.py)
-* New peewee ORM for these tables (python/sdssdb/peewee/sdss6db/triggerdb.py)
-* Some manual INSERT statements to support TRIGGER cartons (schema/sdss6db/targetdb/targetdb_trigger.sql)
+ * Several new tables in sdss6db.triggerdb schema (see python/sdssdb/peewee/sdss6db/triggerdb.py)
+ * New peewee ORM for these tables (python/sdssdb/peewee/sdss6db/triggerdb.py)
+ * Some manual INSERT statements to support TRIGGER cartons (schema/sdss6db/targetdb/targetdb_trigger.sql)
 
 ### 🔧 Fixed
 
