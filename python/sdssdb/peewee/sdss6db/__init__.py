@@ -22,6 +22,7 @@ class SDSS6dbDatabaseConnection(PeeweeDatabaseConnection):
         modules = [
             "sdssdb.peewee.sdss6db.catalogdb",
             "sdssdb.peewee.sdss6db.targetdb",
+            "sdssdb.peewee.sdss6db.triggerdb",
         ]
 
         for module in modules:
