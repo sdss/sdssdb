@@ -154,6 +154,7 @@ class Multiplex(VizBase):
     survey = TextField(null=True)
     cas_url = TextField(null=True)
     sas_url = TextField(null=True)
+    flag_bad_trace_tab = BooleanField(null=True)
     created = DateTimeField(default=datetime.now)
     modified = DateTimeField()
 
@@ -205,6 +206,7 @@ class AllSpec(VizBase):
     astra_versions = ArrayField(TextField, null=True)
     mangaid = TextField(null=True)
     specobjid = DecimalField(29)
+    flag_bad_trace_tab = BooleanField(null=True)
     created = DateTimeField(default=datetime.now)
     modified = DateTimeField()
 

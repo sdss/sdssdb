@@ -3,7 +3,7 @@ import pytest
 from sdssdb.peewee.sdss5db import database, astradb as astra
 from sdssdb.peewee.sdss5db.astradb import _select_module
 
-schemas = ['050', '080', '081', '100']
+schemas = ['050', '080', '081', '100', '101']
 
 @pytest.fixture(params=schemas)
 def schema(request):
@@ -42,6 +42,17 @@ def test_model_changes():
     assert astra.Source._meta.primary_key.name == "pk"
     assert astra.BossNet._meta.primary_key.name == "task_pk"
     assert hasattr(astra.BossNet, "bn_v_r")
+    assert hasattr(astra, "ArjlCoaddedSpectrum")
+    assert not hasattr(astra.BossVisitSpectrum, "flag_bad_trace_tab")
+    assert not hasattr(astra.BossRestFrameVisitSpectrum, "flag_bad_trace_tab")
+    assert not hasattr(astra.LineForest, "result_flags")
+
+    database.set_astra_schema("astra_101")
+    assert astra.BossNet._meta.schema == "astra_101"
+    assert astra.BossVisitSpectrum._meta.schema == "astra_101"
+    assert hasattr(astra.BossVisitSpectrum, "flag_bad_trace_tab")
+    assert hasattr(astra.BossRestFrameVisitSpectrum, "flag_bad_trace_tab")
+    assert hasattr(astra.LineForest, "result_flags")
     assert hasattr(astra, "ArjlCoaddedSpectrum")
 
 

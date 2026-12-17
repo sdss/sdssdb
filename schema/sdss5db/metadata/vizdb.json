@@ -821,6 +821,15 @@
     },
     {
       "schema": "vizdb",
+      "table_name": "allspec",
+      "column_name": "flag_bad_trace_tab",
+      "display_name": "Flag of Bad Trace Table",
+      "sql_type": "BOOLEAN",
+      "description": "IPL-5 BOSS spectrum from a field reduced with a bad trace table, which merged 2 different targets in red+blue (BadTraceTAB in the v6_2_1 spAll IPL-5 mask); false for other IPL-5 BOSS spectra, null otherwise",
+      "unit": "None"
+    },
+    {
+      "schema": "vizdb",
       "table_name": "multiplex",
       "column_name": "design_id",
       "display_name": "design_id",
@@ -1043,6 +1052,15 @@
       "sql_type": "TEXT",
       "description": "SAS URL",
       "unit": ""
+    },
+    {
+      "schema": "vizdb",
+      "table_name": "multiplex",
+      "column_name": "flag_bad_trace_tab",
+      "display_name": "Flag of Bad Trace Table",
+      "sql_type": "BOOLEAN",
+      "description": "IPL-5 BOSS field with a spectrum flagged in BadTraceTAB of the v6_2_1 spAll IPL-5 mask (bad trace table, which merged 2 different targets in red+blue); false for other IPL-5 BOSS fields, null otherwise",
+      "unit": "None"
     },
     {
       "schema": "vizdb",

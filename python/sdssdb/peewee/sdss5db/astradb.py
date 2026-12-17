@@ -18,6 +18,8 @@ def _select_module(schema_name: str):
         return "._astra.v081"
     if schema_name.startswith("astra_100"):
         return "._astra.v100"
+    if schema_name.startswith("astra_101"):
+        return "._astra.v101"
     raise ValueError(f"Unsupported astra schema: {schema_name}")
 
 # remove previously loaded models from the namespace

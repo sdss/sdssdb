@@ -340,6 +340,7 @@ class BossSpectrum(Base):
     delta_dec: Mapped[Optional[float53]]
     too: Mapped[Optional[bool]] = mapped_column(Boolean, server_default=text("false"))
     too_id: Mapped[Optional[int]] = mapped_column(BigInteger)
+    flag_bad_trace_tab: Mapped[Optional[bool]] = mapped_column(Boolean)
 
     boss_version: Mapped["BossVersion"] = relationship(back_populates="boss_spectrum")
 
