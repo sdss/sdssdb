@@ -15,6 +15,7 @@ CREATE SCHEMA IF NOT EXISTS triggerdb;
 
 SET search_path TO triggerdb;
 
+/* Tidying up
 DROP TABLE IF EXISTS sandbox.selector_run CASCADE;
 DROP TABLE IF EXISTS sandbox.selector_target CASCADE;
 DROP TABLE IF EXISTS sandbox.broom_run CASCADE;
@@ -25,7 +26,7 @@ DROP TABLE IF EXISTS sandbox.trigger_meta_to_selector_target CASCADE;
 DROP TABLE IF EXISTS sandbox.c2t_to_trigger_meta CASCADE;
 DROP TABLE IF EXISTS sandbox.trigger_field CASCADE;
 DROP TABLE IF EXISTS sandbox.trigger_field_to_target_field CASCADE;
-
+*/
 
 CREATE TABLE sandbox.selector_run (
     pk SERIAL PRIMARY KEY NOT NULL,
@@ -110,7 +111,6 @@ CREATE TABLE sandbox.broom_run_to_selector_run (
     sasdir TEXT,
     meta_regex TEXT,
     active BOOLEAN,
-    ranking_mode TEXT,
     selector_weight REAL,
     class_weight REAL
     added_on TIMESTAMP (0) WITH TIME ZONE default current_timestamp
@@ -222,6 +222,8 @@ CREATE TABLE sandbox.trigger_field (
     observe_until_mjd REAL,
     merit REAL,
     active BOOLEAN,
+    active_from TIMESTAMP (0) WITH TIME ZONE default current_timestamp,
+    active_until TIMESTAMP (0) WITH TIME ZONE,
     added_on TIMESTAMP (0) WITH TIME ZONE default current_timestamp
     );
 
@@ -296,10 +298,16 @@ ALTER TABLE ONLY sandbox.c2t_to_trigger_meta
     ON UPDATE CASCADE ON DELETE CASCADE;
 
 
+ALTER TABLE ONLY sandbox.trigger_field
+    ADD CONSTRAINT trigger_field_cadence_fk
+    FOREIGN KEY (cadence_pk) REFERENCES targetdb.cadence(pk)
+    ON UPDATE CASCADE ON DELETE CASCADE;
 
-/*
-TODO add foreign keys and indices for trigger field tables
-*/
+ALTER TABLE ONLY sandbox.trigger_field
+    ADD CONSTRAINT trigger_field_observatory_fk
+    FOREIGN KEY (observatory_pk) REFERENCES targetdb.observatory(pk)
+    ON UPDATE CASCADE ON DELETE CASCADE;
+
 
 -- Indices
 
@@ -332,6 +340,12 @@ CREATE INDEX ON sandbox.trigger_meta (active_from);
 CREATE INDEX ON sandbox.trigger_meta (active_until);
 CREATE INDEX ON sandbox.trigger_meta (added_on);
 
+CREATE INDEX ON sandbox.trigger_field (q3c_ang2ipix(racen, deccen));
+CREATE INDEX ON sandbox.trigger_field (trigger_field_id);
+CREATE INDEX ON sandbox.trigger_field (observe_from_mjd);
+CREATE INDEX ON sandbox.trigger_field (observe_until_mjd);
+CREATE INDEX ON sandbox.trigger_field (merit);
+CREATE INDEX ON sandbox.trigger_field (active);
 
 /*
 catalogdb table used by TRIGGER to link entries in
@@ -355,7 +369,7 @@ CREATE TABLE sandbox.catalog_to_trigger_target (
     added_date TIMESTAMP (0) WITH TIME ZONE
 );
 
-CREATE INDEX catalog_to_trigger_target_catalogid_idx ON sandbox.catalog_to_trigger_target(catalogid);
-CREATE INDEX catalog_to_trigger_target_target_id_idx ON sandbox.catalog_to_trigger_target(target_id);
-CREATE INDEX catalog_to_trigger_target_best_idx ON sandbox.catalog_to_trigger_target(best);
-CREATE INDEX catalog_to_trigger_target_version_id_idx ON sandbox.catalog_to_trigger_target(version_id);
+CREATE INDEX ON sandbox.catalog_to_trigger_target(catalogid);
+CREATE INDEX ON sandbox.catalog_to_trigger_target(target_id);
+CREATE INDEX ON sandbox.catalog_to_trigger_target(best);
+CREATE INDEX ON sandbox.catalog_to_trigger_target(version_id);

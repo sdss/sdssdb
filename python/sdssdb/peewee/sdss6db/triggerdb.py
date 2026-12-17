@@ -76,8 +76,6 @@ class SelectorRun(TriggerdbBase):
     cmd = TextField(null=True)
     added_on = DateTimeField(null=True)
     active = BooleanField(null=False)
-    # activated_on = DateTimeField(null=True)
-    # deactivated_on = DateTimeField(null=True)
 
     class Meta:
         table_name = "selector_run"
@@ -104,7 +102,6 @@ class BroomRunToSelectorRun(TriggerdbBase):
     sasdir = TextField(null=True)
     meta_regex = TextField(null=True)
     active = BooleanField(null=False)
-    ranking_mode = TextField(null=True)
     selector_weight = FloatField(null=True)
     class_weight = FloatField(null=True)
 
@@ -323,6 +320,8 @@ class TriggerField(TriggerdbBase):
     observe_until_mjd = FloatField(null=True)
     merit = FloatField(null=True)
     active = BooleanField(null=False)
+    active_from = DateTimeField(null=True)
+    active_until = DateTimeField(null=True)
     added_on = DateTimeField(null=True)
 
     class Meta:
