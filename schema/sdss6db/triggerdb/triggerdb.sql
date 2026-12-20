@@ -186,6 +186,7 @@ CREATE TABLE triggerdb.c2t_to_trigger_meta (
 CREATE TABLE triggerdb.trigger_field (
     pk SERIAL PRIMARY KEY NOT NULL,
     trigger_field_id INTEGER NOT NULL UNIQUE,
+    broom_run_pk INTEGER,
     racen DOUBLE PRECISION NOT NULL,
     deccen DOUBLE PRECISION NOT NULL,
     position_angle REAL NOT NULL,
@@ -207,6 +208,7 @@ CREATE TABLE triggerdb.trigger_field_to_target_field (
     target_field_pk INTEGER,
     added_on TIMESTAMP (0) WITH TIME ZONE default current_timestamp
 );
+
 
 
 -- Foreign keys
@@ -272,6 +274,11 @@ ALTER TABLE ONLY triggerdb.c2t_to_trigger_meta
 
 
 ALTER TABLE ONLY triggerdb.trigger_field
+    ADD CONSTRAINT trigger_field_broom_run_fk
+    FOREIGN KEY (broom_run_pk) REFERENCES triggerdb.broom_run(pk)
+    ON UPDATE CASCADE ON DELETE CASCADE;
+
+ALTER TABLE ONLY triggerdb.trigger_field
     ADD CONSTRAINT trigger_field_cadence_fk
     FOREIGN KEY (cadence_pk) REFERENCES targetdb.cadence(pk)
     ON UPDATE CASCADE ON DELETE CASCADE;
@@ -280,7 +287,6 @@ ALTER TABLE ONLY triggerdb.trigger_field
     ADD CONSTRAINT trigger_field_observatory_fk
     FOREIGN KEY (observatory_pk) REFERENCES targetdb.observatory(pk)
     ON UPDATE CASCADE ON DELETE CASCADE;
-
 
 -- Indices
 
@@ -332,20 +338,22 @@ Maybe let xmatch-rs manage this?
 
 */
 
-/* don't implement this just yet
+/* testing inside sandbox still -> move to catalogdb soon
 
 CREATE TABLE sandbox.catalog_to_trigger_target (
-    catalogid BIGINT,
-    target_id BIGINT,
-    version_id SMALLINT,
-    distance REAL,
-    best BOOLEAN,
-    added_date TIMESTAMP (0) WITH TIME ZONE
+ catalogid      BIGINT,
+ trigger_id     INTEGER,
+ healpix_29     BIGINT,
+ distance       DOUBLE PRECISION,
+ best           BOOLEAN,
+ added_by_phase SMALLINT,
+ added_on       TIMESTAMP (0) WITH TIME ZONE,
+ version_id     INTEGER,
+ pk             BIGINT not null
 );
 
 CREATE INDEX ON sandbox.catalog_to_trigger_target(catalogid);
-CREATE INDEX ON sandbox.catalog_to_trigger_target(target_id);
-CREATE INDEX ON sandbox.catalog_to_trigger_target(best);
+CREATE INDEX ON sandbox.catalog_to_trigger_target(trigger_id);
 CREATE INDEX ON sandbox.catalog_to_trigger_target(version_id);
 
 */

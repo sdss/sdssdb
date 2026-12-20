@@ -4237,3 +4237,39 @@ class CatalogToTycho2(CatalogdbModel):
 
     class Meta:
         table_name = "catalog_to_tycho2"
+
+
+class CatalogToTriggerTarget(CatalogdbModel):
+    pk = BigAutoField(primary_key=True)
+    healpix_29 = BigIntegerField(null=True)
+    distance = DoubleField(null=True)
+    best = BooleanField(null=True)
+    added_by_phase = SmallIntegerField(null=True)
+    added_on = DateTimeField(null=True)
+
+    catalog = ForeignKeyField(
+        Catalog,
+        field="catalogid",
+        column_name="catalogid",
+        backref="+",
+        null=True,
+    )
+    version = ForeignKeyField(
+        Version,
+        field="id",
+        column_name="version_id",
+        backref="+",
+        null=True,
+        index=True,
+    )
+    target = ForeignKeyField(
+        Tycho2,
+        field="trigger_id",
+        column_name="trigger_id",
+        backref="+",
+        null=True,
+        index=True,
+    )
+
+    class Meta:
+        table_name = "catalog_to_trigger_target"

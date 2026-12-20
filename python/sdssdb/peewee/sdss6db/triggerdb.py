@@ -232,6 +232,12 @@ class TriggerMetaToSelectorTarget(TriggerdbBase):
 class TriggerField(TriggerdbBase):
     pk = AutoField()
     trigger_field_id = IntegerField(null=True, index=True)
+    broom_run = ForeignKeyField(
+        BroomRun,
+        column_name="broom_run_pk",
+        field="pk",
+        backref="+",
+    )
     racen = DoubleField(null=False)
     deccen = DoubleField(null=False)
     position_angle = FloatField(null=True)
