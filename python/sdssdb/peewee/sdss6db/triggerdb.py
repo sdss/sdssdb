@@ -12,12 +12,14 @@
 # import os
 # import numpy as np
 
-from peewee import (AutoField, BigAutoField, BooleanField, DateTimeField,
+from peewee import (AutoField, BigAutoField,  BigIntegerField,
+                    BooleanField, DateTimeField,
                     DoubleField, FloatField, ForeignKeyField, IntegerField,
-                    TextField)
+                    SmallIntegerField, TextField)
 
 from .. import BaseModel
 from . import database
+from .catalogdb import CatalogdbModel, Catalog, Version as CatdbVersion
 from .targetdb import (Cadence, Carton, CartonToTarget, Field, Instrument,
                        Observatory)
 
@@ -311,3 +313,39 @@ class C2tToTriggerMeta(TriggerdbBase):
 
     class Meta:
         table_name = "c2t_to_trigger_meta"
+
+
+class CatalogToTriggerTarget(CatalogdbModel):
+    pk = BigAutoField(primary_key=True)
+    healpix_29 = BigIntegerField(null=True)
+    distance = DoubleField(null=True)
+    best = BooleanField(null=True)
+    added_by_phase = SmallIntegerField(null=True)
+    added_on = DateTimeField(null=True)
+
+    catalog = ForeignKeyField(
+        Catalog,
+        field="catalogid",
+        column_name="catalogid",
+        backref="+",
+        null=True,
+    )
+    version = ForeignKeyField(
+        CatdbVersion,
+        field="id",
+        column_name="version_id",
+        backref="+",
+        null=True,
+        index=True,
+    )
+    target = ForeignKeyField(
+        TriggerTarget,
+        field="trigger_id",
+        column_name="trigger_id",
+        backref="+",
+        null=True,
+        index=True,
+    )
+
+    class Meta:
+        table_name = "catalog_to_trigger_target"
