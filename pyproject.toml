@@ -127,7 +127,7 @@ exclude_lines = [
 ]
 
 [build-system]
-requires = ["uv_build>=0.9.15,<0.10.0"]
+requires = ["uv_build>=0.13.0,<0.15.0"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
