@@ -26,7 +26,7 @@ from peewee import (
 )
 from playhouse.postgres_ext import ArrayField, DateTimeTZField
 
-import sdssdb.peewee.sdss5db.targetdb as targetdb
+import sdssdb.peewee.sdss6db.targetdb as targetdb
 
 from .. import BaseModel
 from . import database  # noqa
