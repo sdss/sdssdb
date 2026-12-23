@@ -4,6 +4,13 @@ This document records the main changes to the `sdssdb` code.
 
 =======
 
+## Next release
+
+### ⚙️ Engineering
+
+* Require `uv_build>=0.13.0` so that source distributions are built in the pax tar format, which PyPI will require for future uploads.
+
+
 ## 1.2.0 (2026-12-23)
 
 ## 🚀 New
