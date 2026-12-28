@@ -233,6 +233,7 @@ class GuiderFrame(LVMOpsBase):
     frameno = IntegerField()
     telescope = TextField()
     solved = BooleanField()
+    solve_time = FloatField()
     n_cameras_solved = IntegerField()
     guide_mode = TextField()
     fwhm = FloatField()

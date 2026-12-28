@@ -6,6 +6,10 @@ This document records the main changes to the `sdssdb` code.
 
 ## Next release
 
+### 🚀 New
+
+* [#336](https://github.com/sdss/sdssdb/pull/336): Added `solve_time` column to `lvmopsdb.guider_frame`.
+
 ### ⚙️ Engineering
 
 * Require `uv_build>=0.13.0` so that source distributions are built in the pax tar format, which PyPI will require for future uploads.
