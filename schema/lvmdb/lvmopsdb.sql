@@ -141,6 +141,7 @@ CREATE TABLE lvmopsdb.guider_frame (
     frameno SMALLINT,
     telescope TEXT,
     solved BOOLEAN,
+    solve_time REAL,
     n_cameras_solved SMALLINT,
     guide_mode TEXT,
     fwhm REAL,
