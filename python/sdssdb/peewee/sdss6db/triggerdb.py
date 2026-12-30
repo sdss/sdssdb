@@ -283,6 +283,9 @@ class TriggerFieldToTargetField(TriggerdbBase):
     )
     added_on = DateTimeField(null=True)
 
+    class Meta:
+        table_name = "trigger_field_to_target_field"
+
 
 class C2tToTriggerMeta(TriggerdbBase):
     pk = BigAutoField()
