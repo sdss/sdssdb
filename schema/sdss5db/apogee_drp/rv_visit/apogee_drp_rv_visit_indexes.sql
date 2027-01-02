@@ -28,4 +28,4 @@ CREATE INDEX ON apogee_drp.rv_visit USING BTREE (mjd);
 CREATE INDEX ON apogee_drp.rv_visit USING BTREE (telescope);
 CREATE INDEX ON apogee_drp.rv_visit USING BTREE (hmag);
 CREATE INDEX ON apogee_drp.rv_visit USING BTREE (vrad);
-
+CREATE INDEX ON apogee_drp.rv_visit USING BTREE (visit_pk);   -- used by every join to apogee_drp.visit

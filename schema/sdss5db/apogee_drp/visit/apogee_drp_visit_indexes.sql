@@ -18,7 +18,9 @@ CREATE INDEX ON apogee_drp.visit USING BTREE (gaia_pmra);
 CREATE INDEX ON apogee_drp.visit USING BTREE (gaia_pmdec);
 CREATE INDEX ON apogee_drp.visit USING BTREE (gaia_bpmag);
 CREATE INDEX ON apogee_drp.visit USING BTREE (gaia_rpmag);
-
+CREATE INDEX ON apogee_drp.visit USING BTREE (gaia_sourceid);
+CREATE INDEX ON apogee_drp.visit USING BTREE (sdss_id);
+CREATE INDEX ON apogee_drp.visit USING BTREE (apred_vers, pk);
 
 /*
 CREATE INDEX CONCURRENTLY apogee_id_pk

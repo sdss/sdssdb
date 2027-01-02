@@ -15,9 +15,9 @@ CREATE INDEX ON apogee_drp.star USING BTREE (gaia_pmdec);
 CREATE INDEX ON apogee_drp.star USING BTREE (gaia_gmag);
 CREATE INDEX ON apogee_drp.star USING BTREE (gaia_bpmag);
 CREATE INDEX ON apogee_drp.star USING BTREE (gaia_rpmag);
-CREATE INDEX ON apogee_drp.star USING BTREE (hmag);
 CREATE INDEX ON apogee_drp.star USING BTREE (vrad);
-
+CREATE INDEX ON apogee_drp.star USING BTREE (catalogid);
+CREATE INDEX ON apogee_drp.star USING BTREE (sdss_id);
 
 /*
 
