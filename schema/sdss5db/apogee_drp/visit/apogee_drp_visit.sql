@@ -57,7 +57,6 @@ CREATE TABLE apogee_drp.visit (
     BRIGHTNEIFLAG          integer,  --/D Bright neighbor flag
     BRIGHTNEIFLUXFRAC      real,  --/D Bright neighbor flux fraction
     CATALOGID		bigint,  --/D SDSS-V catalog identification number
-    VERSION_ID          text,  --/D SDSS-V sdss_id version number
     SDSS_ID		bigint,  --/D SDSS-V sdss_id identification number
     RA_SDSS_ID		double precision,  --/U deg --/D Right Ascension of unique SDSS-V sdss_id object
     DEC_SDSS_ID	      	double precision,  --/U deg --/D Declination of unique SDSS-V sdsss_id object
